@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroBand-Restore | Offline Anisotropic Fixed-Point Reconstruction</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --bg-panel: #0d131c;
+      --bg-elev: #121a26;
+      --bg-code: #090e14;
+      --border: #1e2b3c;
+      --border-hi: #2d425c;
+      --text: #e2ecf7;
+      --text-dim: #7f93ab;
+      --cyan: #2de2e6;
+      --cyan-dim: rgba(45, 226, 230, 0.14);
+      --green: #38e58d;
+      --green-dim: rgba(56, 229, 141, 0.14);
+      --amber: #f5b942;
+      --crimson: #e04f5f;
+      --crimson-dim: rgba(224, 79, 95, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(45, 226, 230, 0.08), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(56, 229, 141, 0.06), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    /* Header */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(45, 226, 230, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .pill strong { color: var(--text); }
+
+    /* Control Workbench */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+      align-items: end;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl-preset { grid-column: span 3; }
+    .ctrl-mode   { grid-column: span 3; }
+    .ctrl-drop   { grid-column: span 3; }
+    .ctrl-actions { grid-column: span 3; display: flex; gap: 8px; flex-wrap: wrap; }
+    .ctrl-upload { grid-column: span 12; }
+
+    @media (max-width: 960px) {
+      .ctrl-preset, .ctrl-mode, .ctrl-drop, .ctrl-actions { grid-column: span 6; }
+    }
+    @media (max-width: 600px) {
+      .ctrl-preset, .ctrl-mode, .ctrl-drop, .ctrl-actions { grid-column: span 12; }
+    }
+
+    label.ctrl-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label.ctrl-label .val {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    select, button {
+      font-family: var(--mono);
+      font-size: 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+
+    select:focus, button:focus-visible {
+      border-color: var(--cyan);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      padding: 9px 8px;
+      background: var(--bg-code);
+      color: var(--text-dim);
+    }
+
+    .seg-btn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 28px;
+      margin: 0;
+    }
+
+    .btn-primary {
+      flex: 1 1 auto;
+      cursor: pointer;
+      background: linear-gradient(135deg, #1698a0, #23c782);
+      color: #041014;
+      font-weight: 700;
+      border: none;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      flex: 1 1 auto;
+      cursor: pointer;
+      background: var(--bg-elev);
+      color: var(--amber);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      font-weight: 600;
+    }
+    .btn-secondary:hover {
+      background: rgba(245, 185, 66, 0.1);
+      border-color: var(--amber);
+    }
+    .btn-secondary.active {
+      background: rgba(245, 185, 66, 0.18);
+      border-color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.2);
+    }
+
+    /* Drag-and-drop image upload */
+    .dropzone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border: 1px dashed var(--border-hi);
+      border-radius: 8px;
+      background: var(--bg-code);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 12.5px;
+      color: var(--text-dim);
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--cyan);
+      background: rgba(45, 226, 230, 0.05);
+      color: var(--text);
+    }
+    .dropzone code {
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-size: 12px;
+    }
+    .dropzone input[type="file"] { display: none; }
+    .upload-status {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--green);
+    }
+
+    /* Telemetry Cards */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 920px) {
+      .telemetry-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+    }
+
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); }
+    .badge-green { background: var(--green-dim); color: var(--green); }
+    .badge-crimson { background: var(--crimson-dim); color: var(--crimson); }
+
+    .btn-mini {
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      background: var(--bg-elev);
+      color: var(--cyan);
+      border: 1px solid rgba(45, 226, 230, 0.35);
+    }
+    .btn-mini:hover {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+    }
+
+    .big-stat {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .big-stat .num {
+      font-family: var(--mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .big-stat .unit {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+    }
+
+    .sub-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .sub-metrics .k { color: var(--text-dim); }
+    .sub-metrics .v { color: var(--text); font-weight: 600; text-align: right; }
+    .kv { display: flex; justify-content: space-between; gap: 6px; }
+
+    /* Progress bar */
+    .prog-wrap {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.06s linear;
+    }
+
+    /* 3-Canvas Visual Workbench */
+    .canvases-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 880px) {
+      .canvases-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .canvas-title {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .canvas-sub {
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .canvas-frame {
+      width: 256px;
+      height: 256px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #05080c;
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas.pixel-view {
+      width: 256px;
+      height: 256px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    .canvas-legend {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    /* Collapsible Math & C Engine Card */
+    details.math-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    details.math-card summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.math-card summary::-webkit-details-marker { display: none; }
+    details.math-card summary::after {
+      content: "+ expand";
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+    details.math-card[open] summary::after { content: "− collapse"; }
+
+    .math-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 13.5px;
+      color: var(--text-dim);
+    }
+    @media (max-width: 820px) {
+      .math-body { grid-template-columns: 1fr; }
+    }
+    .math-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .math-box h3 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .eq {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--green);
+      background: rgba(56, 229, 141, 0.06);
+      border-left: 2px solid var(--green);
+      padding: 6px 10px;
+      margin: 8px 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    pre.cli-block {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      background: #05080c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div>
+        <div class="brand-tag">
+          <span class="pulse-dot"></span>
+          Wale Lab NextGen AI Hackathon · Track 1: Zero-Bandwidth &amp; Localized Learning
+        </div>
+        <h1>ZeroBand-Restore Workbench</h1>
+        <p class="subtitle">
+          100% client-side offline reconstruction via Two-Pass IDW &amp; Perona–Malik Anisotropic SOR Fixed-Point Contraction
+        </p>
+      </div>
+      <div class="hero-badges">
+        <span class="pill">Solver: <strong>TypedArray C-Port</strong></span>
+        <span class="pill">K = <strong>25.0</strong> · ω = <strong>1.25</strong></span>
+        <span class="pill">Tol = <strong>1e-3</strong></span>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <section class="controls" aria-label="Simulation Controls">
+      <div class="ctrl-group ctrl-preset">
+        <label class="ctrl-label" for="presetSelect">
+          <span>Input Matrix / Preset</span>
+          <span class="val" id="dimsReadout">128×128</span>
+        </label>
+        <select id="presetSelect">
+          <option value="diagram128" selected>Diagram (128×128)</option>
+          <option value="diagram64">Diagram (64×64)</option>
+          <option value="circuit64">Circuit (64×64)</option>
+          <option value="geometry64">Geometry (64×64)</option>
+          <option value="custom" id="customOption" disabled>Custom Uploaded Image</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group ctrl-mode">
+        <label class="ctrl-label">
+          <span>Zero-BW Sampling Mode</span>
+          <span class="val" id="seedReadout">seed 42</span>
+        </label>
+        <div class="segmented" role="group" aria-label="Sampling Mode">
+          <button type="button" class="seg-btn active" id="btnModeSmart" data-mode="smart">
+            Smart Edge-Aware
+          </button>
+          <button type="button" class="seg-btn" id="btnModeUniform" data-mode="uniform">
+            Uniform Random
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-group ctrl-drop">
+        <label class="ctrl-label" for="dropSlider">
+          <span>Dropped Pixels (Sentinel -1.0)</span>
+          <span class="val" id="dropVal">85%</span>
+        </label>
+        <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
+      </div>
+
+      <div class="ctrl-group ctrl-actions">
+        <button type="button" class="btn-primary" id="btnRun">▶ Live Animate</button>
+        <button type="button" class="btn-secondary" id="btnInstant" title="Run full SOR loop synchronously">
+          ⚡ Instant Solve
+        </button>
+      </div>
+
+      <div class="ctrl-group ctrl-upload">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <span>
+            <strong>Upload / Drag &amp; Drop Any Image or <code>.zbf</code> Packet:</strong>
+            PNG, JPEG, WebP, GIF (auto-grayscale max 128px) or binary <code>.zbf</code> wire stream
+          </span>
+          <span class="upload-status" id="uploadStatus">No custom file loaded</span>
+          <input id="fileInput" type="file" accept="image/*,.zbf" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Live Telemetry Cards -->
+    <section class="telemetry-grid" aria-label="Telemetry Metrics">
+      <!-- Card 1: Wire Protocol -->
+      <article class="card">
+        <div class="card-head">
+          <span>Packed 1-Bit Bitmask Wire Savings</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <button type="button" class="btn-mini" id="btnExportZbf" title="Download packed 1-bit bitmask binary wire packet (.zbf)">⬇ .zbf</button>
+            <span class="badge badge-cyan" id="bwBadge">72.5% SAVED</span>
+          </span>
+        </div>
+        <div class="big-stat">
+          <span class="num" id="bitmaskSavedPct">—</span>
+          <span class="unit">wire payload eliminated</span>
+        </div>
+        <div class="sub-metrics">
+          <div class="kv"><span class="k">Raw Matrix</span><span class="v" id="rawBytesVal">—</span></div>
+          <div class="kv"><span class="k">Bitmask Stream</span><span class="v" id="bitmaskBytesVal">—</span></div>
+          <div class="kv"><span class="k">4B + Bitmap + Val</span><span class="v" id="bitmaskBreakdown">—</span></div>
+          <div class="kv"><span class="k">Coord Tuple</span><span class="v" id="tupleBytesVal">—</span></div>
+        </div>
+      </article>
+
+      <!-- Card 2: Quality & Smart vs Uniform Delta -->
+      <article class="card">
+        <div class="card-head">
+          <span>Reconstruction Quality</span>
+          <span class="badge badge-green" id="deltaBadge">SMART Δ —</span>
+        </div>
+        <div class="big-stat">
+          <span class="num" id="psnrVal">—</span>
+          <span class="unit">dB PSNR · SSIM <strong id="ssimInline">—</strong></span>
+        </div>
+        <div class="sub-metrics">
+          <div class="kv"><span class="k">RMSE / MAE</span><span class="v" id="rmseMaeVal">—</span></div>
+          <div class="kv"><span class="k">Global SSIM</span><span class="v" id="ssimVal">—</span></div>
+          <div class="kv"><span class="k">Smart vs Uniform Δ</span><span class="v" id="deltaPsnrVal">—</span></div>
+          <div class="kv"><span class="k">SSIM Gain Δ</span><span class="v" id="deltaSsimVal">—</span></div>
+        </div>
+      </article>
+
+      <!-- Card 3: Fixed-Point Convergence -->
+      <article class="card">
+        <div class="card-head">
+          <span>Banach Convergence Telemetry</span>
+          <span class="badge badge-crimson" id="solverStateBadge">IDLE</span>
+        </div>
+        <div class="big-stat">
+          <span class="num" id="iterVal">0</span>
+          <span class="unit">SOR sweeps · <strong id="runtimeVal">0.00 ms</strong></span>
+        </div>
+        <div class="prog-wrap" aria-label="Log-scale convergence progress">
+          <div class="prog-fill" id="progBar"></div>
+        </div>
+        <div class="sub-metrics">
+          <div class="kv"><span class="k">‖X⁽ᵏ⁺¹⁾ − X⁽ᵏ⁾‖∞</span><span class="v" id="infNormVal">—</span></div>
+          <div class="kv"><span class="k">Target Tolerance</span><span class="v">1.00e-03</span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 3-Canvas Workbench -->
+    <section class="canvases-grid" aria-label="Visual Matrix Workbench">
+      <article class="canvas-card">
+        <div class="canvas-title">
+          <span>1. Ground Truth Matrix</span>
+          <span class="canvas-sub" id="gtMeta">Original Input</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvasGT" class="pixel-view" width="128" height="128"></canvas>
+        </div>
+        <div class="canvas-legend">
+          <span><span class="swatch" style="background:#282828"></span>0 (Dark)</span>
+          <span><span class="swatch" style="background:#9a9a9a"></span>128 (Mid)</span>
+          <span><span class="swatch" style="background:#ffffff"></span>255 (Peak)</span>
+        </div>
+      </article>
+
+      <article class="canvas-card">
+        <div class="canvas-title">
+          <span>2. Zero-Bandwidth Wire Payload</span>
+          <span class="canvas-sub" id="payloadMeta">15% Anchors Transmitted</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvasSparse" class="pixel-view" width="128" height="128"></canvas>
+        </div>
+        <div class="canvas-legend">
+          <span><span class="swatch" style="background:#b92020"></span>Dropped Sentinel (-1.0)</span>
+          <span><span class="swatch" style="background:#d9d9d9"></span>Known Anchor</span>
+        </div>
+      </article>
+
+      <article class="canvas-card">
+        <div class="canvas-title">
+          <span>3. Banach Fixed-Point Reconstruction</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="canvas-sub" id="reconMeta">Live Anisotropic SOR</span>
+            <button type="button" class="btn-mini" id="btnExportPng" title="Download 3-panel comparison PNG">⬇ PNG</button>
+          </span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="canvasRecon" class="pixel-view" width="128" height="128"></canvas>
+        </div>
+        <div class="canvas-legend">
+          <span id="reconModeLegend">Mode: Smart Edge-Aware</span>
+          <span id="reconIterLegend">Iter: 0</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Collapsible Math & Bare-Metal C Engine Card -->
+    <details class="math-card">
+      <summary>First-Principles Mathematical Architecture &amp; Bare-Metal C Engine Guide</summary>
+      <div class="math-body">
+        <div class="math-box">
+          <h3>1. Two-Pass IDW Basin Initialization</h3>
+          <p>
+            Before iterative diffusion begins, every missing sentinel pixel (-1.0) is initialized using
+            Inverse Distance Weighting over surviving anchors in two passes (coarse window <code>hw = 12</code>
+            followed by fine local refinement <code>hw = 4</code>, exponent <code>p = 2</code>):
+          </p>
+          <div class="eq">X⁽⁰⁾(r,c) = Σ [ I(u,v) / d² ] / Σ [ 1 / d² ],   d² = (r−u)² + (c−v)²</div>
+          <p>
+            This seeds the solver inside the contraction basin and prevents wide-gap drift.
+          </p>
+
+          <h3>2. Perona–Malik Edge-Preserving Conduction</h3>
+          <p>
+            Across the 8-connected neighborhood, directional gradients <code>|∇I|d = |X(i,j) − X(n_d)|</code>
+            modulate conduction with edge threshold <code>K = 25.0</code>:
+          </p>
+          <div class="eq">g(∇I)d = 1 / (1 + (|∇I|d / K)²)</div>
+        </div>
+
+        <div class="math-box">
+          <h3>3. ℓ∞ Banach Space Contraction &amp; Gauss–Seidel SOR</h3>
+          <p>
+            Weights are strictly normalized per pixel (<code>w_d = g_d / Σ g_d'</code>) so
+            <code>Σ_{d=0..7} w_d = 1</code>. Because known anchor pixels remain locked (Dirichlet
+            boundary condition on a connected grid), every missing-pixel sweep forms a convex
+            combination tied to fixed anchors, ensuring <code>‖T‖∞ &lt; 1</code> over coupled sweeps.
+            By the Banach Fixed-Point Theorem, Gauss–Seidel SOR (<code>ω = 1.25</code>) converges to a
+            unique fixed point:
+          </p>
+          <div class="eq">X⁽ᵏ⁺¹⁾(i,j) = clamp[0,255]( (1 − ω)·X⁽ᵏ⁾(i,j) + ω·Σ w_d·X(n_d) )</div>
+          <h3>4. Bare-Metal C99 Engine (zeroband_engine.c)</h3>
+          <pre class="cli-block">gcc -O3 -Wall zeroband_engine.c -o zeroband -lm
+./zeroband --test --live
+./run_demo.sh --ci</pre>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ── Constants mirroring zeroband_engine.c & zeroband_cli.py ── */
+      const SENTINEL = -1.0;
+      const K_CONDUCT = 25.0;
+      const SOR_OMEGA = 1.25;
+      const TOL = 1e-3;
+      const MAX_ITER = 500;
+      const IDW_PASSES = [12, 4];
+      const SEED = 42;
+
+      const DR = [-1, -1, 0, 1, 1, 1, 0, -1];
+      const DC = [0, 1, 1, 1, 0, -1, -1, -1];
+
+      /* ── Deterministic PRNG (Mulberry32, seeded reproducibly) ── */
+      function makeRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) >>> 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp255(v) {
+        return v < 0 ? 0 : (v > 255 ? 255 : v);
+      }
+
+      /* ── Procedural Educational Diagram Generators (exact port of zeroband_cli.py) ── */
+      function drawThickSegment(mat, rows, cols, r0, c0, r1, c1, thickness, val) {
+        const dr = r1 - r0;
+        const dc = c1 - c0;
+        const len2 = dr * dr + dc * dc;
+        const halfT = thickness * 0.5;
+        const rMin = Math.max(0, Math.floor(Math.min(r0, r1) - halfT - 1));
+        const rMax = Math.min(rows - 1, Math.ceil(Math.max(r0, r1) + halfT + 1));
+        const cMin = Math.max(0, Math.floor(Math.min(c0, c1) - halfT - 1));
+        const cMax = Math.min(cols - 1, Math.ceil(Math.max(c0, c1) + halfT + 1));
+
+        for (let r = rMin; r <= rMax; r++) {
+          for (let c = cMin; c <= cMax; c++) {
+            let dist;
+            if (len2 <= 1e-9) {
+              dist = Math.hypot(r - r0, c - c0);
+            } else {
+              let t = ((r - r0) * dr + (c - c0) * dc) / len2;
+              if (t < 0) t = 0;
+              else if (t > 1) t = 1;
+              dist = Math.hypot(r - (r0 + t * dr), c - (c0 + t * dc));
+            }
+            if (dist <= halfT) mat[r * cols + c] = val;
+          }
+        }
+      }
+
+      function drawRectBorder(mat, rows, cols, r0, c0, r1, c1, thickness, val, fillVal) {
+        if (fillVal !== null) {
+          const rm = Math.max(0, r0), rx = Math.min(rows - 1, r1);
+          const cm = Math.max(0, c0), cx = Math.min(cols - 1, c1);
+          for (let r = rm; r <= rx; r++) {
+            for (let c = cm; c <= cx; c++) {
+              mat[r * cols + c] = fillVal;
+            }
+          }
+        }
+        drawThickSegment(mat, rows, cols, r0, c0, r0, c1, thickness, val);
+        drawThickSegment(mat, rows, cols, r1, c0, r1, c1, thickness, val);
+        drawThickSegment(mat, rows, cols, r0, c0, r1, c0, thickness, val);
+        drawThickSegment(mat, rows, cols, r0, c1, r1, c1, thickness, val);
+      }
+
+      function drawCircle(mat, rows, cols, cr, cc, radius, thickness, val, fillVal) {
+        const halfT = thickness * 0.5;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const d = Math.hypot(r - cr, c - cc);
+            if (fillVal !== null && d < radius - halfT) {
+              mat[r * cols + c] = fillVal;
+            }
+            if (Math.abs(d - radius) <= halfT) {
+              mat[r * cols + c] = val;
+            }
+          }
+        }
+      }
+
+      function generatePreset(kind, n) {
+        const mat = new Float32Array(n * n);
+        const s = n / 64.0;
+        const stroke = Math.max(3.0, 3.0 * s);
+        const denom = Math.max(1, 2 * (n - 1));
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            mat[r * n + c] = 40.0 + 65.0 * (r + c) / denom;
+          }
+        }
+
+        if (kind === "diagram") {
+          drawRectBorder(mat, n, n, Math.trunc(8 * s), Math.trunc(6 * s), Math.trunc(24 * s), Math.trunc(26 * s), stroke, 225.0, 155.0);
+          drawRectBorder(mat, n, n, Math.trunc(8 * s), Math.trunc(38 * s), Math.trunc(24 * s), Math.trunc(58 * s), stroke, 225.0, 155.0);
+          drawRectBorder(mat, n, n, Math.trunc(40 * s), Math.trunc(18 * s), Math.trunc(56 * s), Math.trunc(46 * s), stroke, 240.0, 175.0);
+          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(26 * s), Math.trunc(16 * s), Math.trunc(38 * s), stroke, 245.0);
+          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(16 * s), Math.trunc(40 * s), Math.trunc(26 * s), stroke, 235.0);
+          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(48 * s), Math.trunc(40 * s), Math.trunc(38 * s), stroke, 235.0);
+          drawCircle(mat, n, n, 32 * s, 32 * s, 7 * s, stroke, 250.0, 200.0);
+        } else if (kind === "circuit") {
+          drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(4 * s), Math.trunc(6 * s), Math.trunc(59 * s), stroke, 220.0);
+          drawThickSegment(mat, n, n, Math.trunc(57 * s), Math.trunc(4 * s), Math.trunc(57 * s), Math.trunc(59 * s), stroke, 200.0);
+          drawRectBorder(mat, n, n, Math.trunc(20 * s), Math.trunc(20 * s), Math.trunc(44 * s), Math.trunc(44 * s), stroke, 240.0, 150.0);
+          drawRectBorder(mat, n, n, Math.trunc(27 * s), Math.trunc(27 * s), Math.trunc(37 * s), Math.trunc(37 * s), Math.max(2.0, 2.0 * s), 255.0, 210.0);
+          for (const py of [25, 32, 39]) {
+            drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(6 * s), Math.trunc(py * s), Math.trunc(20 * s), stroke, 230.0);
+            drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(44 * s), Math.trunc(py * s), Math.trunc(58 * s), stroke, 230.0);
+          }
+          drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(32 * s), Math.trunc(20 * s), Math.trunc(32 * s), stroke, 235.0);
+          drawThickSegment(mat, n, n, Math.trunc(44 * s), Math.trunc(32 * s), Math.trunc(57 * s), Math.trunc(32 * s), stroke, 215.0);
+          drawCircle(mat, n, n, 25 * s, 8 * s, 3.5 * s, stroke, 250.0, 250.0);
+          drawCircle(mat, n, n, 39 * s, 56 * s, 3.5 * s, stroke, 250.0, 250.0);
+        } else {
+          drawCircle(mat, n, n, 31.5 * s, 31.5 * s, 24 * s, stroke, 235.0, 120.0);
+          drawRectBorder(mat, n, n, Math.trunc(14 * s), Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), stroke, 215.0, 155.0);
+          drawThickSegment(mat, n, n, Math.trunc(14 * s), Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), stroke, 250.0);
+          drawThickSegment(mat, n, n, Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), Math.trunc(14 * s), stroke, 250.0);
+          drawCircle(mat, n, n, 31.5 * s, 31.5 * s, 6 * s, stroke, 255.0, 220.0);
+        }
+        return { data: mat, rows: n, cols: n };
+      }
+
+      /* ── Gradient & Sampling (uniform vs. smart) ── */
+      function computeGradientMap(gt, rows, cols) {
+        const grad = new Float32Array(rows * cols);
+        for (let r = 0; r < rows; r++) {
+          const rm = r > 0 ? r - 1 : 0;
+          const rp = r < rows - 1 ? r + 1 : rows - 1;
+          for (let c = 0; c < cols; c++) {
+            const cm = c > 0 ? c - 1 : 0;
+            const cp = c < cols - 1 ? c + 1 : cols - 1;
+            const gx = gt[r * cols + cp] - gt[r * cols + cm];
+            const gy = gt[rp * cols + c] - gt[rm * cols + c];
+            grad[r * cols + c] = Math.hypot(gx, gy);
+          }
+        }
+        return grad;
+      }
+
+      function sampleUniformIndices(arr, k, rng) {
+        const n = arr.length;
+        const count = Math.min(k, n);
+        for (let i = 0; i < count; i++) {
+          const j = i + Math.floor(rng() * (n - i));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr.subarray ? arr.subarray(0, count) : arr.slice(0, count);
+      }
+
+      function applyCompression(gt, rows, cols, dropRate, mode, seed) {
+        const total = rows * cols;
+        const rng = makeRng(seed);
+        const degraded = new Float32Array(total);
+        degraded.fill(SENTINEL);
+        const mask = new Uint8Array(total);
+
+        if (mode === "uniform") {
+          let anchors = 0;
+          for (let i = 0; i < total; i++) {
+            if (rng() >= dropRate) {
+              degraded[i] = gt[i];
+              mask[i] = 1;
+              anchors++;
+            }
+          }
+          if (anchors === 0 && total > 0) {
+            degraded[0] = gt[0];
+            mask[0] = 1;
+            anchors = 1;
+          }
+          return { degraded, mask, anchors };
+        }
+
+        // Smart Edge-Aware Localized Sampling: 50% edge budget + 50% uniform anchors
+        const budget = Math.max(1, Math.round(total * (1.0 - dropRate)));
+        const edgeBudget = Math.floor(budget / 2);
+        const grad = computeGradientMap(gt, rows, cols);
+
+        const scored = new Array(total);
+        let nonzeroEdges = 0;
+        for (let i = 0; i < total; i++) {
+          const g = grad[i];
+          if (g > 5.0) nonzeroEdges++;
+          scored[i] = { score: g + rng() * 1e-3, idx: i };
+        }
+        scored.sort((a, b) => b.score - a.score);
+
+        const poolSize = Math.min(
+          total,
+          Math.max(edgeBudget, Math.min(nonzeroEdges, edgeBudget * 2))
+        );
+        const edgePool = new Int32Array(poolSize);
+        for (let i = 0; i < poolSize; i++) edgePool[i] = scored[i].idx;
+
+        const chosenEdges = sampleUniformIndices(edgePool, edgeBudget, rng);
+        let selected = 0;
+        for (let i = 0; i < chosenEdges.length; i++) {
+          const idx = chosenEdges[i];
+          if (!mask[idx]) {
+            mask[idx] = 1;
+            degraded[idx] = gt[idx];
+            selected++;
+          }
+        }
+
+        const remCount = total - selected;
+        const remaining = new Int32Array(remCount);
+        let p = 0;
+        for (let i = 0; i < total; i++) {
+          if (!mask[i]) remaining[p++] = i;
+        }
+        const needUniform = Math.min(remCount, budget - selected);
+        const chosenUniform = sampleUniformIndices(remaining, needUniform, rng);
+        for (let i = 0; i < chosenUniform.length; i++) {
+          const idx = chosenUniform[i];
+          mask[idx] = 1;
+          degraded[idx] = gt[idx];
+          selected++;
+        }
+
+        return { degraded, mask, anchors: selected };
+      }
+
+      /* ── Two-Pass IDW Initialization (exact port of zeroband_engine.c) ── */
+      function idwInit(X, mask, rows, cols) {
+        const total = rows * cols;
+        let gsum = 0.0;
+        let gcnt = 0;
+        for (let i = 0; i < total; i++) {
+          if (mask[i]) {
+            gsum += X[i];
+            gcnt++;
+          }
+        }
+        const gmean = gcnt > 0 ? gsum / gcnt : 128.0;
+
+        for (const hw of IDW_PASSES) {
+          for (let r = 0; r < rows; r++) {
+            const rMin = Math.max(0, r - hw);
+            const rMax = Math.min(rows - 1, r + hw);
+            for (let c = 0; c < cols; c++) {
+              const idx = r * cols + c;
+              if (mask[idx]) continue;
+
+              const cMin = Math.max(0, c - hw);
+              const cMax = Math.min(cols - 1, c + hw);
+              let ws = 0.0;
+              let vs = 0.0;
+
+              for (let nr = rMin; nr <= rMax; nr++) {
+                const dr = nr - r;
+                const dr2 = dr * dr;
+                for (let nc = cMin; nc <= cMax; nc++) {
+                  const nidx = nr * cols + nc;
+                  if (nidx === idx || !mask[nidx]) continue;
+                  const dc = nc - c;
+                  const w = 1.0 / (dr2 + dc * dc); // p = 2
+                  ws += w;
+                  vs += w * X[nidx];
+                }
+              }
+
+              if (ws > 0.0) X[idx] = vs / ws;
+              else if (X[idx] === SENTINEL) X[idx] = gmean;
+            }
+          }
+        }
+      }
+
+      /* ── Single Gauss-Seidel SOR Sweep (Perona-Malik K=25, omega=1.25) ── */
+      function sorSweep(X, mask, rows, cols) {
+        let infNorm = 0.0;
+        const kInvSq = 1.0 / (K_CONDUCT * K_CONDUCT);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (mask[idx]) continue; // anchor locked
+
+            const oldVal = X[idx];
+            let gsum = 0.0;
+            let vsum = 0.0;
+            let valid = 0;
+
+            for (let d = 0; d < 8; d++) {
+              const nr = r + DR[d];
+              const nc = c + DC[d];
+              if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+              const nbr = X[nr * cols + nc];
+              const diff = oldVal - nbr;
+              const g = 1.0 / (1.0 + diff * diff * kInvSq);
+              gsum += g;
+              vsum += g * nbr;
+              valid++;
+            }
+
+            let nv = oldVal;
+            if (valid > 0 && gsum > 1e-12) {
+              nv = (1.0 - SOR_OMEGA) * oldVal + SOR_OMEGA * (vsum / gsum);
+              if (nv < 0.0) nv = 0.0;
+              else if (nv > 255.0) nv = 255.0;
+              X[idx] = nv;
+            }
+            const delta = Math.abs(nv - oldVal);
+            if (delta > infNorm) infNorm = delta;
+          }
+        }
+        return infNorm;
+      }
+
+      function solveSync(gt, rows, cols, dropRate, mode) {
+        const { degraded, mask, anchors } = applyCompression(gt, rows, cols, dropRate, mode, SEED);
+        const X = new Float32Array(degraded);
+        idwInit(X, mask, rows, cols);
+        let iter = 0;
+        let infNorm = 1e30;
+        while (iter < MAX_ITER && infNorm >= TOL) {
+          infNorm = sorSweep(X, mask, rows, cols);
+          iter++;
+        }
+        return { X, degraded, mask, anchors, iter, infNorm };
+      }
+
+      /* ── Payload Accounting & Validation Metrics ── */
+      function computePayloadStats(rows, cols, numAnchors) {
+        const total = rows * cols;
+        const rawBytes = total;
+        const coordBytes = (rows <= 256 && cols <= 256) ? 2 : 4;
+        const tupleBytes = 4 + numAnchors * (coordBytes + 1);
+        const tupleSavedPct = rawBytes > 0 ? 100.0 * (1.0 - tupleBytes / rawBytes) : 0.0;
+
+        const bitmapBytes = Math.ceil(total / 8);
+        const bitmaskBytes = 4 + bitmapBytes + numAnchors;
+        const bitmaskSavedPct = rawBytes > 0 ? 100.0 * (1.0 - bitmaskBytes / rawBytes) : 0.0;
+
+        return {
+          rawBytes,
+          tupleBytes,
+          tupleSavedPct,
+          bitmapBytes,
+          bitmaskBytes,
+          bitmaskSavedPct,
+          dropPct: total > 0 ? 100.0 * (1.0 - numAnchors / total) : 0.0,
+        };
+      }
+
+      function computeMetrics(gt, restored, total) {
+        let sse = 0.0;
+        let sae = 0.0;
+        let sumX = 0.0;
+        let sumY = 0.0;
+
+        for (let i = 0; i < total; i++) {
+          const x = gt[i];
+          const y = restored[i];
+          const d = y - x;
+          sse += d * d;
+          sae += Math.abs(d);
+          sumX += x;
+          sumY += y;
+        }
+
+        const mse = sse / total;
+        const rmse = Math.sqrt(mse);
+        const mae = sae / total;
+        const psnr = rmse < 1e-10 ? 99.99 : 20.0 * Math.log10(255.0 / rmse);
+
+        const muX = sumX / total;
+        const muY = sumY / total;
+        let varX = 0.0;
+        let varY = 0.0;
+        let covXY = 0.0;
+        for (let i = 0; i < total; i++) {
+          const dx = gt[i] - muX;
+          const dy = restored[i] - muY;
+          varX += dx * dx;
+          varY += dy * dy;
+          covXY += dx * dy;
+        }
+        const denomN = Math.max(1, total - 1);
+        varX /= denomN;
+        varY /= denomN;
+        covXY /= denomN;
+
+        const c1 = (0.01 * 255.0) ** 2;
+        const c2 = (0.03 * 255.0) ** 2;
+        const num = (2.0 * muX * muY + c1) * (2.0 * covXY + c2);
+        const den = (muX * muX + muY * muY + c1) * (varX + varY + c2);
+        const ssim = den > 0.0 ? num / den : 1.0;
+
+        return { mse, rmse, mae, psnr, ssim };
+      }
+
+      /* ── Canvas Rendering Helpers ── */
+      function renderMatrixToCanvas(canvas, data, rows, cols, highlightSentinels) {
+        if (canvas.width !== cols || canvas.height !== rows) {
+          canvas.width = cols;
+          canvas.height = rows;
+        }
+        // Maintain crisp aspect ratio inside 256x256 frame
+        const scale = 256 / Math.max(rows, cols);
+        canvas.style.width = `${Math.round(cols * scale)}px`;
+        canvas.style.height = `${Math.round(rows * scale)}px`;
+
+        const ctx = canvas.getContext("2d");
+        const img = ctx.createImageData(cols, rows);
+        const buf = img.data;
+        const n = rows * cols;
+
+        for (let i = 0; i < n; i++) {
+          const v = data[i];
+          const p = i * 4;
+          if (highlightSentinels && v === SENTINEL) {
+            buf[p] = 158;
+            buf[p + 1] = 28;
+            buf[p + 2] = 36;
+            buf[p + 3] = 255;
+          } else {
+            const g = Math.round(clamp255(v));
+            buf[p] = g;
+            buf[p + 1] = g;
+            buf[p + 2] = g;
+            buf[p + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      /* ── UI State & Elements ── */
+      const els = {
+        presetSelect: document.getElementById("presetSelect"),
+        customOption: document.getElementById("customOption"),
+        dimsReadout: document.getElementById("dimsReadout"),
+        btnModeSmart: document.getElementById("btnModeSmart"),
+        btnModeUniform: document.getElementById("btnModeUniform"),
+        dropSlider: document.getElementById("dropSlider"),
+        dropVal: document.getElementById("dropVal"),
+        btnRun: document.getElementById("btnRun"),
+        btnInstant: document.getElementById("btnInstant"),
+        dropzone: document.getElementById("dropzone"),
+        fileInput: document.getElementById("fileInput"),
+        uploadStatus: document.getElementById("uploadStatus"),
+
+        bwBadge: document.getElementById("bwBadge"),
+        btnExportZbf: document.getElementById("btnExportZbf"),
+        bitmaskSavedPct: document.getElementById("bitmaskSavedPct"),
+        rawBytesVal: document.getElementById("rawBytesVal"),
+        bitmaskBytesVal: document.getElementById("bitmaskBytesVal"),
+        bitmaskBreakdown: document.getElementById("bitmaskBreakdown"),
+        tupleBytesVal: document.getElementById("tupleBytesVal"),
+
+        deltaBadge: document.getElementById("deltaBadge"),
+        psnrVal: document.getElementById("psnrVal"),
+        ssimInline: document.getElementById("ssimInline"),
+        rmseMaeVal: document.getElementById("rmseMaeVal"),
+        ssimVal: document.getElementById("ssimVal"),
+        deltaPsnrVal: document.getElementById("deltaPsnrVal"),
+        deltaSsimVal: document.getElementById("deltaSsimVal"),
+
+        solverStateBadge: document.getElementById("solverStateBadge"),
+        iterVal: document.getElementById("iterVal"),
+        runtimeVal: document.getElementById("runtimeVal"),
+        progBar: document.getElementById("progBar"),
+        infNormVal: document.getElementById("infNormVal"),
+
+        canvasGT: document.getElementById("canvasGT"),
+        canvasSparse: document.getElementById("canvasSparse"),
+        canvasRecon: document.getElementById("canvasRecon"),
+        gtMeta: document.getElementById("gtMeta"),
+        payloadMeta: document.getElementById("payloadMeta"),
+        reconMeta: document.getElementById("reconMeta"),
+        reconModeLegend: document.getElementById("reconModeLegend"),
+        reconIterLegend: document.getElementById("reconIterLegend"),
+        btnExportPng: document.getElementById("btnExportPng"),
+      };
+
+      const state = {
+        mode: "smart",
+        dropRate: 0.85,
+        instantMode: false,
+        customImage: null, // { data, rows, cols, name }
+        customZbf: null,   // { degraded, mask, anchors, rows, cols, name }
+        gt: null,
+        rows: 128,
+        cols: 128,
+        lastDegraded: null,
+        lastAnchors: 0,
+        rafId: null,
+        baselineOther: null, // metrics for alternate mode to display live Smart vs Uniform delta
+      };
+
+      function loadSourceMatrix() {
+        const choice = els.presetSelect.value;
+        if (choice === "custom" && state.customZbf) {
+          state.gt = null;
+          state.rows = state.customZbf.rows;
+          state.cols = state.customZbf.cols;
+          els.gtMeta.textContent = `Wire-only .zbf (${state.customZbf.name})`;
+        } else if (choice === "custom" && state.customImage) {
+          state.gt = state.customImage.data;
+          state.rows = state.customImage.rows;
+          state.cols = state.customImage.cols;
+          els.gtMeta.textContent = state.customImage.name;
+        } else {
+          let res;
+          if (choice === "diagram128") res = generatePreset("diagram", 128);
+          else if (choice === "diagram64") res = generatePreset("diagram", 64);
+          else if (choice === "circuit64") res = generatePreset("circuit", 64);
+          else res = generatePreset("geometry", 64);
+          state.gt = res.data;
+          state.rows = res.rows;
+          state.cols = res.cols;
+          els.gtMeta.textContent = `Preset: ${choice}`;
+        }
+        els.dimsReadout.textContent = `${state.rows}×${state.cols}`;
+      }
+
+      function updateTelemetryUI(iter, infNorm, runtimeMs, X, anchors, altMetrics) {
+        const total = state.rows * state.cols;
+        const p = computePayloadStats(state.rows, state.cols, anchors);
+
+        els.bwBadge.textContent = `${p.bitmaskSavedPct.toFixed(1)}% SAVED`;
+        els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(2)}%`;
+        els.rawBytesVal.textContent = `${p.rawBytes} B`;
+        els.bitmaskBytesVal.textContent = `${p.bitmaskBytes} B`;
+        els.bitmaskBreakdown.textContent = `4 + ${p.bitmapBytes} + ${anchors}`;
+        els.tupleBytesVal.textContent = `${p.tupleBytes} B (${p.tupleSavedPct.toFixed(1)}%)`;
+
+        if (state.gt) {
+          const m = computeMetrics(state.gt, X, total);
+          els.psnrVal.textContent = m.psnr.toFixed(2);
+          els.ssimInline.textContent = m.ssim.toFixed(4);
+          els.rmseMaeVal.textContent = `${m.rmse.toFixed(2)} / ${m.mae.toFixed(2)}`;
+          els.ssimVal.textContent = m.ssim.toFixed(4);
+
+          if (altMetrics) {
+            const smartM = state.mode === "smart" ? m : altMetrics;
+            const unifM = state.mode === "uniform" ? m : altMetrics;
+            const dPsnr = smartM.psnr - unifM.psnr;
+            const dSsim = smartM.ssim - unifM.ssim;
+            const signP = dPsnr >= 0 ? "+" : "";
+            const signS = dSsim >= 0 ? "+" : "";
+            els.deltaPsnrVal.textContent = `${signP}${dPsnr.toFixed(2)} dB`;
+            els.deltaSsimVal.textContent = `${signS}${dSsim.toFixed(4)}`;
+            els.deltaBadge.textContent = `SMART ${signP}${dPsnr.toFixed(2)} dB`;
+            els.deltaBadge.className = `badge ${dPsnr >= 0 ? "badge-green" : "badge-crimson"}`;
+          }
+        } else {
+          els.psnrVal.textContent = "N/A";
+          els.ssimInline.textContent = "wire-only";
+          els.rmseMaeVal.textContent = "No GT (.zbf)";
+          els.ssimVal.textContent = "—";
+          els.deltaPsnrVal.textContent = "—";
+          els.deltaSsimVal.textContent = "—";
+          els.deltaBadge.textContent = "WIRE PACKET";
+          els.deltaBadge.className = "badge badge-cyan";
+        }
+
+        els.iterVal.textContent = String(iter);
+        els.runtimeVal.textContent = `${runtimeMs.toFixed(2)} ms`;
+        els.infNormVal.textContent = infNorm >= 1e20 ? "—" : infNorm.toExponential(3);
+        els.reconIterLegend.textContent = `Iter: ${iter}`;
+
+        // Log-scale convergence progress bar matching zeroband_engine.c
+        const logHi = 2.0;
+        const logTol = Math.log10(TOL);
+        const logNow = Math.log10(Math.max(infNorm, 1e-15));
+        let prog = (logHi - logNow) / (logHi - logTol);
+        if (prog < 0) prog = 0;
+        if (prog > 1) prog = 1;
+        els.progBar.style.width = `${(prog * 100).toFixed(1)}%`;
+      }
+
+      function stopAnimation() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function decodeZbfPacket(bytes) {
+        if (bytes.length < 4) throw new Error("Truncated .zbf header");
+        const rows = bytes[0] | (bytes[1] << 8);
+        const cols = bytes[2] | (bytes[3] << 8);
+        if (rows <= 0 || cols <= 0 || rows > 1024 || cols > 1024) {
+          throw new Error(`Invalid .zbf dimensions ${rows}x${cols}`);
+        }
+        const total = rows * cols;
+        const bitmapBytes = Math.ceil(total / 8);
+        if (bytes.length < 4 + bitmapBytes) throw new Error("Truncated .zbf bitmask");
+
+        const degraded = new Float32Array(total);
+        const mask = new Uint8Array(total);
+        let valPtr = 4 + bitmapBytes;
+        let anchors = 0;
+
+        for (let i = 0; i < total; i++) {
+          const present = (bytes[4 + (i >> 3)] >> (i & 7)) & 1;
+          if (present) {
+            if (valPtr >= bytes.length) throw new Error("Truncated .zbf anchor stream");
+            degraded[i] = bytes[valPtr++];
+            mask[i] = 1;
+            anchors++;
+          } else {
+            degraded[i] = SENTINEL;
+          }
+        }
+        return { degraded, mask, anchors, rows, cols };
+      }
+
+      function startReconstruction() {
+        stopAnimation();
+        loadSourceMatrix();
+
+        const { gt, rows, cols, dropRate, mode } = state;
+        const total = rows * cols;
+
+        let degraded, mask, anchors;
+        if (gt === null && state.customZbf) {
+          degraded = state.customZbf.degraded;
+          mask = state.customZbf.mask;
+          anchors = state.customZbf.anchors;
+          state.baselineOther = null;
+          renderMatrixToCanvas(els.canvasGT, degraded, rows, cols, true);
+        } else {
+          // Render Ground Truth
+          renderMatrixToCanvas(els.canvasGT, gt, rows, cols, false);
+          // Compress using active mode + precompute alternate mode baseline for live delta
+          const comp = applyCompression(gt, rows, cols, dropRate, mode, SEED);
+          degraded = comp.degraded;
+          mask = comp.mask;
+          anchors = comp.anchors;
+          const altMode = mode === "smart" ? "uniform" : "smart";
+          const altRes = solveSync(gt, rows, cols, dropRate, altMode);
+          state.baselineOther = computeMetrics(gt, altRes.X, total);
+        }
+
+        state.lastDegraded = degraded;
+        state.lastAnchors = anchors;
+
+        // Render Sparse Wire Payload (dropped sentinels tinted crimson red)
+        renderMatrixToCanvas(els.canvasSparse, degraded, rows, cols, true);
+        const retainedPct = (100 * anchors / total).toFixed(1);
+        els.payloadMeta.textContent = `${retainedPct}% Anchors (${anchors}/${total})`;
+        els.reconModeLegend.textContent = `Mode: ${mode === "smart" ? "Smart Edge-Aware" : "Uniform Random"}`;
+
+        // Two-Pass IDW Initialization
+        const X = new Float32Array(degraded);
+        const tStart = performance.now();
+        idwInit(X, mask, rows, cols);
+
+        if (state.instantMode) {
+          let iter = 0;
+          let infNorm = 1e30;
+          while (iter < MAX_ITER && infNorm >= TOL) {
+            infNorm = sorSweep(X, mask, rows, cols);
+            iter++;
+          }
+          const elapsed = performance.now() - tStart;
+          renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
+          updateTelemetryUI(iter, infNorm, elapsed, X, anchors, state.baselineOther);
+          els.solverStateBadge.textContent = "CONVERGED (SYNC)";
+          els.solverStateBadge.className = "badge badge-green";
+          els.reconMeta.textContent = `Converged in ${iter} sweeps`;
+          return;
+        }
+
+        // Live animated convergence across requestAnimationFrame steps
+        let iter = 0;
+        let infNorm = 1e30;
+        let computeMs = performance.now() - tStart;
+        const sweepsPerFrame = rows >= 128 ? 2 : 1;
+
+        els.solverStateBadge.textContent = "CONVERGING";
+        els.solverStateBadge.className = "badge badge-cyan";
+        els.reconMeta.textContent = "Live Anisotropic SOR";
+        renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
+        updateTelemetryUI(iter, 100.0, computeMs, X, anchors, state.baselineOther);
+
+        function stepFrame() {
+          const tFrame = performance.now();
+          for (let s = 0; s < sweepsPerFrame && iter < MAX_ITER && infNorm >= TOL; s++) {
+            infNorm = sorSweep(X, mask, rows, cols);
+            iter++;
+          }
+          computeMs += performance.now() - tFrame;
+
+          renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
+          updateTelemetryUI(iter, infNorm, computeMs, X, anchors, state.baselineOther);
+
+          if (iter < MAX_ITER && infNorm >= TOL) {
+            state.rafId = requestAnimationFrame(stepFrame);
+          } else {
+            state.rafId = null;
+            els.solverStateBadge.textContent = infNorm < TOL ? "CONVERGED" : "MAX ITER";
+            els.solverStateBadge.className = "badge badge-green";
+            els.reconMeta.textContent = `Converged in ${iter} sweeps`;
+          }
+        }
+
+        state.rafId = requestAnimationFrame(stepFrame);
+      }
+
+      /* ── Custom Image or .zbf Wire Packet Upload ── */
+      function handleImageFile(file) {
+        if (!file) return;
+        if (file.name.toLowerCase().endsWith(".zbf")) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const decoded = decodeZbfPacket(new Uint8Array(reader.result));
+              state.customZbf = { ...decoded, name: file.name };
+              state.customImage = null;
+              els.customOption.disabled = false;
+              els.customOption.textContent = `Wire .zbf: ${file.name} (${decoded.cols}×${decoded.rows})`;
+              els.presetSelect.value = "custom";
+              els.uploadStatus.textContent = `Decoded ${decoded.rows}×${decoded.cols} .zbf (${decoded.anchors} anchors)`;
+              startReconstruction();
+            } catch (err) {
+              els.uploadStatus.textContent = `Invalid .zbf file: ${err.message}`;
+            }
+          };
+          reader.readAsArrayBuffer(file);
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          els.uploadStatus.textContent = "Unsupported file type — choose an image or .zbf packet.";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 128;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const cols = Math.max(16, Math.round(img.width * scale));
+            const rows = Math.max(16, Math.round(img.height * scale));
+
+            const off = document.createElement("canvas");
+            off.width = cols;
+            off.height = rows;
+            const octx = off.getContext("2d");
+            octx.drawImage(img, 0, 0, cols, rows);
+            const rgba = octx.getImageData(0, 0, cols, rows).data;
+
+            const gray = new Float32Array(rows * cols);
+            for (let i = 0; i < rows * cols; i++) {
+              const p = i * 4;
+              gray[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
+            }
+
+            state.customZbf = null;
+            state.customImage = { data: gray, rows, cols, name: `${file.name} (${cols}×${rows})` };
+            els.customOption.disabled = false;
+            els.customOption.textContent = `Custom: ${file.name} (${cols}×${rows})`;
+            els.presetSelect.value = "custom";
+            els.uploadStatus.textContent = `Loaded ${cols}×${rows} grayscale matrix`;
+            startReconstruction();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ── Event Bindings ── */
+      els.presetSelect.addEventListener("change", startReconstruction);
+
+      function setMode(mode) {
+        state.mode = mode;
+        els.btnModeSmart.classList.toggle("active", mode === "smart");
+        els.btnModeUniform.classList.toggle("active", mode === "uniform");
+        startReconstruction();
+      }
+      els.btnModeSmart.addEventListener("click", () => setMode("smart"));
+      els.btnModeUniform.addEventListener("click", () => setMode("uniform"));
+
+      els.dropSlider.addEventListener("input", () => {
+        const pct = Number(els.dropSlider.value);
+        state.dropRate = pct / 100.0;
+        els.dropVal.textContent = `${pct}%`;
+      });
+      els.dropSlider.addEventListener("change", startReconstruction);
+
+      els.btnRun.addEventListener("click", () => {
+        state.instantMode = false;
+        els.btnInstant.classList.remove("active");
+        startReconstruction();
+      });
+
+      els.btnInstant.addEventListener("click", () => {
+        state.instantMode = !state.instantMode;
+        els.btnInstant.classList.toggle("active", state.instantMode);
+        startReconstruction();
+      });
+
+      els.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+      });
+
+      els.dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        els.dropzone.classList.add("dragover");
+      });
+      els.dropzone.addEventListener("dragleave", () => {
+        els.dropzone.classList.remove("dragover");
+      });
+      els.dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        els.dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleImageFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      function encodeZbfPacket(degraded, rows, cols, anchors) {
+        const total = rows * cols;
+        const bitmapBytes = Math.ceil(total / 8);
+        const buf = new Uint8Array(4 + bitmapBytes + anchors);
+        buf[0] = rows & 0xff;
+        buf[1] = (rows >> 8) & 0xff;
+        buf[2] = cols & 0xff;
+        buf[3] = (cols >> 8) & 0xff;
+
+        let valPtr = 4 + bitmapBytes;
+        for (let i = 0; i < total; i++) {
+          const v = degraded[i];
+          if (v !== SENTINEL) {
+            buf[4 + (i >> 3)] |= (1 << (i & 7));
+            buf[valPtr++] = Math.round(clamp255(v));
+          }
+        }
+        return buf;
+      }
+
+      els.btnExportZbf.addEventListener("click", () => {
+        if (!state.lastDegraded) return;
+        const packet = encodeZbfPacket(state.lastDegraded, state.rows, state.cols, state.lastAnchors);
+        const blob = new Blob([packet], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `zeroband_${state.rows}x${state.cols}_${state.mode}.zbf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      els.btnExportPng.addEventListener("click", () => {
+        const scale = Math.max(1, Math.min(6, Math.floor(256 / Math.max(state.rows, state.cols))));
+        const pw = state.cols * scale;
+        const ph = state.rows * scale;
+        const gap = 4;
+        const out = document.createElement("canvas");
+        out.width = pw * 3 + gap * 2;
+        out.height = ph;
+        const octx = out.getContext("2d");
+        octx.imageSmoothingEnabled = false;
+        octx.fillStyle = "#288caa";
+        octx.fillRect(0, 0, out.width, out.height);
+        octx.drawImage(els.canvasGT, 0, 0, pw, ph);
+        octx.drawImage(els.canvasSparse, pw + gap, 0, pw, ph);
+        octx.drawImage(els.canvasRecon, (pw + gap) * 2, 0, pw, ph);
+        const a = document.createElement("a");
+        a.href = out.toDataURL("image/png");
+        a.download = `zeroband_comparison_${state.rows}x${state.cols}_${state.mode}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      /* Initial launch */
+      startReconstruction();
+    })();
+  </script>
+</body>
+</html>
+

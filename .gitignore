@@ -1,0 +1,16 @@
+# Compiled C binary
+zeroband
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Generated scratch / intermediate matrix payloads & PPMs
+cli_degraded*.txt
+cli_restored*.txt
+cli_packet*.zbf
+test_degraded.txt
+test_restored.txt
+comparison.png
+*.ppm
+
