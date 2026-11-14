@@ -3,34 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroBand-Restore | Two-Portal Edge Demonstration</title>
+  <title>ZeroBand-Restore | Premium Edge Computing Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090a0f;
-      --surface: rgba(255, 255, 255, 0.03);
-      --surface-elev: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.18);
+      --bg: #07080b;
+      --card-bg: #0e1017;
+      --card-elev: #141722;
+      --card-inner: #090a0f;
       
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --dim: #475569;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-hover: rgba(255, 255, 255, 0.14);
+      --border-focus: rgba(99, 102, 241, 0.5);
       
-      --accent: #6366f1;
-      --accent-glow: rgba(99, 102, 241, 0.35);
+      --text-1: #ffffff;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      
+      --indigo: #6366f1;
+      --indigo-glow: rgba(99, 102, 241, 0.35);
       --emerald: #10b981;
-      --cyan: #38bdf8;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
       --rose: #f43f5e;
       --amber: #f59e0b;
       
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
       
-      --radius: 14px;
       --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      
+      --shadow-card: 0 0 0 1px var(--border-subtle), 0 20px 40px -15px rgba(0, 0, 0, 0.8);
+      --shadow-elev: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.9);
     }
 
     * {
@@ -42,670 +50,739 @@
     body {
       background-color: var(--bg);
       background-image: 
-        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(99, 102, 241, 0.12), transparent),
-        radial-gradient(ellipse 40% 30% at 90% 90%, rgba(16, 185, 129, 0.04), transparent);
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(16, 185, 129, 0.03), transparent);
       background-attachment: fixed;
-      color: var(--text);
+      color: var(--text-1);
       font-family: var(--sans);
-      font-size: 13px;
-      line-height: 1.4;
+      font-size: 13.5px;
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 16px 40px;
+      padding: 24px 20px 60px;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app-container {
+    .app-frame {
       width: 100%;
-      max-width: 980px;
+      max-width: 1020px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 24px;
     }
 
-    /* ── Header & Portal Switcher ── */
-    .topbar {
+    /* ── 1. Minimal Header & Portal Navigation ── */
+    .nav-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 10px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      backdrop-filter: blur(16px);
+      gap: 16px;
+      padding: 12px 20px;
+      background: rgba(14, 16, 23, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .brand-logo {
-      width: 28px;
-      height: 28px;
-      border-radius: var(--radius-sm);
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       background: linear-gradient(135deg, #4f46e5, #06b6d4);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 12px var(--accent-glow);
+      box-shadow: 0 0 16px var(--indigo-glow);
     }
 
-    .brand-logo svg {
-      width: 16px;
-      height: 16px;
+    .brand-mark svg {
+      width: 18px;
+      height: 18px;
       fill: #fff;
     }
 
-    .brand-text {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       color: #fff;
     }
 
-    /* ── Portal Tabs ── */
-    .portal-tabs {
-      display: flex;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 3px;
-      gap: 4px;
+    .brand-sub {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-3);
+      padding-left: 8px;
+      border-left: 1px solid var(--border-subtle);
     }
 
-    .portal-tab {
-      padding: 6px 14px;
-      font-size: 12px;
+    /* Apple-Style Segmented Switcher */
+    .portal-switcher {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .switcher-tab {
+      padding: 8px 18px;
+      font-size: 12.5px;
       font-weight: 600;
       font-family: var(--sans);
       border-radius: 6px;
       border: none;
       background: transparent;
-      color: var(--muted);
+      color: var(--text-3);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .portal-tab:hover {
-      color: var(--text);
-    }
-
-    .portal-tab.active {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 2px 8px var(--accent-glow);
-    }
-
-    /* ── Portal Banner ── */
-    .portal-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 10px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      backdrop-filter: blur(16px);
-    }
-
-    .portal-banner-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .portal-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      align-items: center;
       gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .portal-desc {
-      font-size: 11.5px;
-      color: var(--muted);
+    .switcher-tab:hover {
+      color: var(--text-1);
     }
 
-    .portal-badge {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      white-space: nowrap;
+    .switcher-tab.active {
+      background: var(--card-elev);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
-    .badge-amber { background: rgba(245, 158, 11, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.3); }
-    .badge-emerald { background: rgba(16, 185, 129, 0.12); color: var(--emerald); border-color: rgba(16, 185, 129, 0.3); }
-
-    /* ── Dual Canvases Stage ── */
-    .dual-stage {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 680px) {
-      .dual-stage { grid-template-columns: 1fr; }
-    }
-
-    .panel-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+    /* ── 2. Editorial Section Header ── */
+    .section-header {
       display: flex;
-      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 4px 6px;
+    }
+
+    .header-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      display: flex;
       align-items: center;
       gap: 10px;
-      transition: border-color 0.2s ease;
     }
 
-    .panel-card:hover {
+    .header-text p {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-top: 4px;
+      max-width: 600px;
+    }
+
+    .header-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    /* ── 3. Visual Canvases Pedestal ── */
+    .canvases-pedestal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      .canvases-pedestal { grid-template-columns: 1fr; }
+    }
+
+    .pedestal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .pedestal-card:hover {
       border-color: var(--border-hover);
+      box-shadow: var(--shadow-elev);
     }
 
-    .panel-head {
+    .card-meta {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12.5px;
-      font-weight: 600;
     }
 
-    .panel-tag {
+    .card-meta .title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #fff;
+    }
+
+    .card-meta .badge {
       font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 400;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-2);
+      border: 1px solid var(--border-subtle);
     }
 
-    .canvas-box {
-      width: 280px;
-      height: 280px;
+    .canvas-display-frame {
+      width: 300px;
+      height: 300px;
       max-width: 100%;
       aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      background: var(--card-inner);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #000;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: var(--radius-sm);
       overflow: hidden;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
-    canvas.pixel-view {
-      width: 280px;
-      height: 280px;
+    canvas.pixel-canvas {
+      width: 300px;
+      height: 300px;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       display: block;
     }
 
-    .panel-foot {
+    .card-caption {
       width: 100%;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-family: var(--mono);
       font-size: 11px;
-      color: var(--dim);
-      padding-top: 4px;
+      color: var(--text-3);
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    /* ── Controls & Actions ── */
-    .controls-bar {
+    /* ── 4. Unified Control Island ── */
+    .control-island {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      backdrop-filter: blur(16px);
+      gap: 16px;
     }
 
-    .controls-left, .controls-right {
+    .island-left, .island-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
-    .ctrl-item {
+    .field-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .ctrl-lbl {
-      font-size: 11px;
-      font-weight: 600;
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--dim);
+      letter-spacing: 0.06em;
+      color: var(--text-3);
     }
 
-    select.compact-select {
-      height: 32px;
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
+    select.sleek-select {
+      height: 36px;
+      background: var(--card-elev);
+      color: #fff;
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      padding: 0 8px;
-      font-size: 12px;
+      padding: 0 12px;
       font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
       outline: none;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .pill-group {
+    select.sleek-select:hover {
+      border-color: var(--border-hover);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mode-pills {
       display: inline-flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--card-inner);
+      border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       padding: 2px;
     }
 
-    .pill-btn {
-      height: 26px;
-      padding: 0 10px;
-      font-size: 11px;
-      font-weight: 500;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .pill-btn.active {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .btn {
-      height: 34px;
-      padding: 0 14px;
+    .mode-pill {
+      height: 30px;
+      padding: 0 12px;
       font-size: 12px;
       font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      color: #fff;
+    }
+
+    .mode-pill.active {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--indigo-glow);
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-group input[type="range"] {
+      width: 90px;
+      height: 5px;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .badge-val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rose);
+      min-width: 32px;
+    }
+
+    /* Luxury Buttons */
+    .btn {
+      height: 38px;
+      padding: 0 18px;
+      font-size: 13px;
+      font-weight: 700;
       font-family: var(--sans);
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       user-select: none;
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
       color: #fff;
-      box-shadow: 0 2px 10px var(--accent-glow);
+      box-shadow: 0 4px 16px var(--indigo-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
     .btn-primary:hover {
-      background: #4f46e5;
+      filter: brightness(1.1);
       transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--indigo-glow);
     }
 
-    .btn-green {
-      background: linear-gradient(135deg, #059669, #10b981);
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff;
-      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 4px 16px var(--emerald-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    .btn-green:hover {
+    .btn-emerald:hover {
       filter: brightness(1.1);
       transform: translateY(-1px);
     }
 
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
+    .btn-subtle {
+      background: var(--card-elev);
+      color: var(--text-2);
+      border: 1px solid var(--border-subtle);
     }
 
-    .btn-ghost:hover {
-      background: var(--surface-elev);
-      color: var(--text);
+    .btn-subtle:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border-color: var(--border-hover);
     }
 
-    /* ── Telemetry Pill Bar ── */
-    .metric-strip {
+    /* ── 5. Telemetry Metric Pedestals ── */
+    .metric-ribbon {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: 16px;
     }
 
     @media (max-width: 680px) {
-      .metric-strip { grid-template-columns: 1fr; }
+      .metric-ribbon { grid-template-columns: 1fr; }
     }
 
-    .metric-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 14px;
+    .ribbon-cell {
+      background: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ribbon-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+    }
+
+    .ribbon-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .ribbon-main {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+
+    .ribbon-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    /* ── 6. Minimal File Drop Area ── */
+    .file-drop-area {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .metric-lbl {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--dim);
-    }
-
-    .metric-num {
-      font-family: var(--mono);
-      font-size: 1.45rem;
-      font-weight: 700;
+    .file-drop-area:hover, .file-drop-area.dragover {
+      border-color: var(--indigo);
+      background: rgba(99, 102, 241, 0.04);
       color: #fff;
     }
 
-    .metric-sub {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
+    .file-drop-area input[type="file"] { display: none; }
 
-    /* Dropzone Bar */
-    .dropzone-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.015);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 11.5px;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .dropzone-bar:hover, .dropzone-bar.dragover {
-      border-color: var(--accent);
-      background: rgba(99, 102, 241, 0.05);
-      color: var(--text);
-    }
-
-    .dropzone-bar input[type="file"] { display: none; }
-
-    /* Hidden elements to maintain script bindings */
-    .sr-only-metric { display: none; }
+    /* Hidden elements for maintaining backwards-compatibility bindings */
+    .hidden-state { display: none; }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Topbar with Portal Switcher -->
-    <header class="topbar">
+  <div class="app-frame">
+    <!-- Top Navigation Bar -->
+    <nav class="nav-bar">
       <div class="brand">
-        <div class="brand-logo">
+        <div class="brand-mark">
           <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
-        <span class="brand-text">ZeroBand-Restore</span>
-      </div>
-
-      <!-- Two Portal Switcher -->
-      <nav class="portal-tabs" aria-label="Portal Mode">
-        <button type="button" class="portal-tab active" id="tabSender">
-          📤 1. Sender Portal (Deconstruct)
-        </button>
-        <button type="button" class="portal-tab" id="tabReceiver">
-          📥 2. Receiver Portal (Reconstruct)
-        </button>
-      </nav>
-    </header>
-
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- PORTAL 1: SENDER / TEACHER (DECONSTRUCTION & PACKETIZING)   -->
-    <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="portalSender" style="display:flex; flex-direction:column; gap:14px;">
-      <!-- Portal Description Banner -->
-      <div class="portal-banner">
-        <div class="portal-banner-left">
-          <div class="portal-title">
-            <span>Teacher / Central Hub Portal</span>
-            <span class="portal-badge badge-amber">Deconstruction Stage</span>
-          </div>
-          <p class="portal-desc">
-            Takes the full educational diagram and deletes 85% of pixels, packing the surviving 15% anchors into a tiny 1-KB wire packet.
-          </p>
+        <div>
+          <span class="brand-name">ZeroBand</span>
+          <span class="brand-sub">Track 1 · Localized Learning</span>
         </div>
-        <button type="button" class="btn btn-green" id="btnSenderDownloadZbf">
-          ⬇ Export .zbf (1.1 KB)
-        </button>
       </div>
 
-      <!-- Controls -->
-      <div class="controls-bar">
-        <div class="controls-left">
-          <div class="ctrl-item">
-            <span class="ctrl-lbl">Input Preset</span>
-            <select id="presetSelect" class="compact-select">
-              <option value="diagram128" selected>Diagram 128</option>
-              <option value="diagram64">Diagram 64</option>
-              <option value="circuit64">Circuit 64</option>
-              <option value="geometry64">Geometry 64</option>
-              <option value="custom" id="customOption" disabled>Custom Upload</option>
+      <!-- Segmented Two-Portal Switcher -->
+      <div class="portal-switcher">
+        <button type="button" class="switcher-tab active" id="tabSender">
+          📤 1. Sender Studio (Deconstruct)
+        </button>
+        <button type="button" class="switcher-tab" id="tabReceiver">
+          📥 2. Receiver Node (Reconstruct)
+        </button>
+      </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!-- PORTAL 1: SENDER / TEACHER STUDIO (DECONSTRUCTION)          -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <main id="portalSender" style="display:flex; flex-direction:column; gap:20px;">
+      <!-- Section Intro -->
+      <div class="section-header">
+        <div class="header-text">
+          <h1>Teacher / Transmitter Portal</h1>
+          <p>Deconstructs full educational schematics into ultra-sparse 1-bit wire packets, eliminating 72.4% of bytes.</p>
+        </div>
+        <div class="header-pill">
+          <span class="dot-live"></span>
+          <span>Zero-Bandwidth Wire Protocol Active</span>
+        </div>
+      </div>
+
+      <!-- The 2 Canvases: Full Quality vs Deconstructed -->
+      <div class="canvases-pedestal">
+        <!-- Original Document -->
+        <article class="pedestal-card">
+          <div class="card-meta">
+            <span class="title">1. High-Resolution Educational Source</span>
+            <span class="badge" id="gtMeta">4,096 Bytes</span>
+          </div>
+          <div class="canvas-display-frame">
+            <canvas id="canvasGT" class="pixel-canvas" width="128" height="128"></canvas>
+          </div>
+          <div class="card-caption">
+            <span>Original Schematic</span>
+            <span>100% Pixels Preserved</span>
+          </div>
+        </article>
+
+        <!-- Deconstructed 85% Dropped Payload -->
+        <article class="pedestal-card">
+          <div class="card-meta">
+            <span class="title">2. Deconstructed Wire Payload</span>
+            <span class="badge" id="payloadMeta" style="color:var(--rose)">1,130 Bytes (15% Sent)</span>
+          </div>
+          <div class="canvas-display-frame">
+            <canvas id="canvasSparse" class="pixel-canvas" width="128" height="128"></canvas>
+          </div>
+          <div class="card-caption">
+            <span style="color:var(--rose)">■ 85% Dropped (Sentinels)</span>
+            <span>□ 15% Surviving Anchors</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Sender Control Island -->
+      <section class="control-island">
+        <div class="island-left">
+          <div class="field-group">
+            <span class="field-label">Diagram Preset</span>
+            <select id="presetSelect" class="sleek-select">
+              <option value="diagram128" selected>Diagram (128×128)</option>
+              <option value="diagram64">Diagram (64×64)</option>
+              <option value="circuit64">Circuit (64×64)</option>
+              <option value="geometry64">Geometry (64×64)</option>
+              <option value="custom" id="customOption" disabled>Custom Image</option>
             </select>
-            <span id="dimsReadout" style="font-family:var(--mono);font-size:11px;color:var(--cyan)">128×128</span>
+            <span id="dimsReadout" style="font-family:var(--mono);font-size:11.5px;color:var(--indigo);font-weight:600;">128×128</span>
           </div>
 
-          <div class="ctrl-item">
-            <span class="ctrl-lbl">Sampling</span>
-            <div class="pill-group">
-              <button type="button" class="pill-btn active" id="btnModeSmart" data-mode="smart">Smart Edge</button>
-              <button type="button" class="pill-btn" id="btnModeUniform" data-mode="uniform">Uniform</button>
+          <div class="field-group">
+            <span class="field-label">Sampling</span>
+            <div class="mode-pills">
+              <button type="button" class="mode-pill active" id="btnModeSmart" data-mode="smart">Smart Edge</button>
+              <button type="button" class="mode-pill" id="btnModeUniform" data-mode="uniform">Uniform</button>
             </div>
             <span style="display:none;" id="seedReadout">seed 42</span>
           </div>
         </div>
 
-        <div class="controls-right">
-          <div class="ctrl-item">
-            <span class="ctrl-lbl">Dropout</span>
-            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" style="width:75px;accent-color:var(--accent);cursor:pointer;" />
-            <span id="dropVal" style="font-family:var(--mono);font-size:11px;color:var(--rose)">85%</span>
+        <div class="island-right">
+          <div class="range-group">
+            <span class="field-label">Dropout</span>
+            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
+            <span class="badge-val" id="dropVal">85%</span>
           </div>
+
+          <button type="button" class="btn btn-emerald" id="btnSenderDownloadZbf">
+            ⬇ Export .zbf (1.1 KB)
+          </button>
           <button type="button" class="btn btn-primary" id="btnBeamToReceiver">
-            🚀 Beam to Receiver Portal 👉
+            Beam to Student Node 👉
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Sender Canvases: Original vs Deconstructed -->
-      <div class="dual-stage">
-        <!-- Canvas 1: Full Original -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <span>1. Teacher's Original Diagram</span>
-            <span class="panel-tag" id="gtMeta">100% Pixels (4,096 B)</span>
-          </div>
-          <div class="canvas-box">
-            <canvas id="canvasGT" class="pixel-view" width="128" height="128"></canvas>
-          </div>
-          <div class="panel-foot">
-            <span>High-Resolution Source</span>
-            <span>Raw Uncompressed</span>
+      <!-- Sender Telemetry Ribbon -->
+      <section class="metric-ribbon">
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Bandwidth Eliminated</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main" id="bitmaskSavedPct">72.4%</span>
+            <span class="ribbon-sub">Packed 1-Bit Wire</span>
           </div>
         </div>
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Compressed Packet Size</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main" id="bitmaskBytesVal">1,130 B</span>
+            <span class="ribbon-sub">vs <span id="rawBytesVal">4,096 B</span> raw</span>
+          </div>
+        </div>
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Delivery Channel</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main" style="font-size:20px;color:var(--emerald);">2G / SMS / LoRa</span>
+            <span class="ribbon-sub">&lt; 2s radio burst</span>
+          </div>
+        </div>
+      </section>
 
-        <!-- Canvas 2: Deconstructed 85% Dropped -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <span>2. Deconstructed Wire Payload</span>
-            <span class="panel-tag" id="payloadMeta" style="color:var(--rose)">85% Deleted (1,130 B)</span>
-          </div>
-          <div class="canvas-box">
-            <canvas id="canvasSparse" class="pixel-view" width="128" height="128"></canvas>
-          </div>
-          <div class="panel-foot">
-            <span style="color:var(--rose)">■ 85% Dropped (Sentinels)</span>
-            <span>□ 15% Surviving Anchors</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sender Telemetry Strip -->
-      <div class="metric-strip">
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Bandwidth Saved</div>
-            <div class="metric-num" id="bitmaskSavedPct">72.4%</div>
-          </div>
-          <span class="portal-badge" style="background:rgba(56,189,248,0.1);color:var(--cyan);border:1px solid rgba(56,189,248,0.25)">1-BIT BITMASK</span>
-        </div>
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Wire Packet Size</div>
-            <div class="metric-num" id="bitmaskBytesVal">1,130 B</div>
-          </div>
-          <div class="metric-sub">vs <span id="rawBytesVal">4,096 B</span> raw</div>
-        </div>
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Transmission Medium</div>
-            <div class="metric-num" style="font-size:1.15rem;color:var(--emerald);">2G / SMS / LoRa</div>
-          </div>
-          <div class="metric-sub">&lt; 2s radio burst</div>
-        </div>
-      </div>
-
-      <!-- Upload Dropzone (Sender) -->
-      <label class="dropzone-bar" id="dropzone" for="fileInput">
-        <span>📁 <strong>Drop any educational image or schematic here</strong> (PNG, JPEG, WebP, GIF)</span>
-        <span id="uploadStatus" style="font-family:var(--mono);color:var(--emerald);">Ready</span>
+      <!-- Image Drag & Drop -->
+      <label class="file-drop-area" id="dropzone" for="fileInput">
+        <span>📁 <strong>Drop custom educational diagram or textbook photo</strong> (PNG, JPEG, WebP, GIF)</span>
+        <span id="uploadStatus" style="font-family:var(--mono);color:var(--emerald);">Ready for encoding</span>
         <input id="fileInput" type="file" accept="image/*,.zbf" />
       </label>
-    </section>
+    </main>
 
     <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- PORTAL 2: RECEIVER / VILLAGE (OFFLINE RECONSTRUCTION)       -->
+    <!-- PORTAL 2: RECEIVER / STUDENT NODE (RECONSTRUCTION)          -->
     <!-- ═══════════════════════════════════════════════════════════ -->
-    <section id="portalReceiver" style="display:none; flex-direction:column; gap:14px;">
-      <!-- Portal Description Banner -->
-      <div class="portal-banner">
-        <div class="portal-banner-left">
-          <div class="portal-title">
-            <span>Student / Off-Grid Village Portal</span>
-            <span class="portal-badge badge-emerald">Offline Reconstruction</span>
-          </div>
-          <p class="portal-desc">
-            Simulates Amina's offline classroom device. Receives only the 1-KB wire packet and reconstructs the full diagram locally using fixed-point math.
-          </p>
+    <main id="portalReceiver" style="display:none; flex-direction:column; gap:20px;">
+      <!-- Section Intro -->
+      <div class="section-header">
+        <div class="header-text">
+          <h1>Student / Village Classroom Node</h1>
+          <p>Simulates Amina's offline device receiving a 1.1-KB packet and reconstructing 100% of the diagram using fixed-point math.</p>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex;gap:10px;">
           <button type="button" class="btn btn-primary" id="btnRun">
             ▶ Animate Recovery
           </button>
-          <button type="button" class="btn btn-ghost" id="btnInstant">
+          <button type="button" class="btn btn-subtle" id="btnInstant">
             ⚡ Instant Solve
           </button>
-          <button type="button" class="btn btn-ghost" id="btnExportPng">
+          <button type="button" class="btn btn-subtle" id="btnExportPng">
             ⬇ Export PNG
           </button>
         </div>
       </div>
 
-      <!-- Receiver Canvases: Incoming Wire vs Reconstructed -->
-      <div class="dual-stage">
-        <!-- Canvas A: Incoming Sparse 15% Wire Packet -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <span>1. Incoming 1.1 KB Wire Stream</span>
-            <span class="panel-tag" id="receiverWireTag" style="color:var(--cyan)">15% Received over Radio</span>
+      <!-- The 2 Canvases: Incoming Wire Stream vs Restored -->
+      <div class="canvases-pedestal">
+        <!-- Incoming Wire Packet -->
+        <article class="pedestal-card">
+          <div class="card-meta">
+            <span class="title">1. Incoming 1.1 KB Wire Stream</span>
+            <span class="badge" style="color:var(--indigo);">15% Anchors Received</span>
           </div>
-          <div class="canvas-box">
-            <canvas id="canvasReceiverWire" class="pixel-view" width="280" height="280"></canvas>
+          <div class="canvas-display-frame">
+            <canvas id="canvasReceiverWire" class="pixel-canvas" width="300" height="300"></canvas>
           </div>
-          <div class="panel-foot">
+          <div class="card-caption">
             <span style="color:var(--rose)">■ Missing (-1.0)</span>
-            <span>□ Received Anchors</span>
+            <span>□ Radio Anchors</span>
           </div>
-        </div>
+        </article>
 
-        <!-- Canvas B: Restored Full Diagram -->
-        <div class="panel-card">
-          <div class="panel-head">
-            <span>2. Offline Banach Reconstruction</span>
-            <span class="panel-tag" id="reconMeta" style="color:var(--emerald)">100% Restored Locally</span>
+        <!-- Restored Full Diagram -->
+        <article class="pedestal-card">
+          <div class="card-meta">
+            <span class="title">2. Offline Banach Reconstruction</span>
+            <span class="badge" id="reconMeta" style="color:var(--emerald);">100% Restored Locally</span>
           </div>
-          <div class="canvas-box">
-            <canvas id="canvasRecon" class="pixel-view" width="128" height="128"></canvas>
+          <div class="canvas-display-frame">
+            <canvas id="canvasRecon" class="pixel-canvas" width="128" height="128"></canvas>
           </div>
-          <div class="panel-foot">
-            <span id="reconModeLegend">Smart Edge-Aware</span>
+          <div class="card-caption">
+            <span id="reconModeLegend">Smart Edge Contraction</span>
             <span id="reconIterLegend">Iter: 0</span>
           </div>
-        </div>
+        </article>
       </div>
 
-      <!-- Receiver Telemetry Strip -->
-      <div class="metric-strip">
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Recovery Quality</div>
-            <div class="metric-num"><span id="psnrVal">28.4</span> <small style="font-size:12px;color:var(--muted)">dB</small></div>
+      <!-- Receiver Telemetry Ribbon -->
+      <section class="metric-ribbon">
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Reconstructed Quality</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main"><span id="psnrVal">28.4</span> <small style="font-size:14px;color:var(--text-3)">dB</small></span>
+            <span class="ribbon-sub">SSIM <strong id="ssimInline" style="color:#fff;">0.982</strong></span>
           </div>
-          <div class="metric-sub">SSIM <strong id="ssimInline" style="color:var(--text)">0.982</strong></div>
         </div>
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Offline Solve Time</div>
-            <div class="metric-num"><span id="runtimeVal">117</span> <small style="font-size:12px;color:var(--muted)">ms</small></div>
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Offline Compute Latency</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main"><span id="runtimeVal">117</span> <small style="font-size:14px;color:var(--text-3)">ms</small></span>
+            <span class="ribbon-sub"><span id="iterVal">297</span> sweeps · No GPU</span>
           </div>
-          <div class="metric-sub"><span id="iterVal">297</span> sweeps · No GPU</div>
         </div>
-        <div class="metric-box">
-          <div>
-            <div class="metric-lbl">Solver Status</div>
-            <div class="metric-num" style="font-size:1.15rem;color:var(--emerald);" id="solverStateBadge">CONVERGED</div>
+        <div class="ribbon-cell">
+          <span class="ribbon-label">Solver State</span>
+          <div class="ribbon-value-row">
+            <span class="ribbon-main" style="font-size:20px;color:var(--emerald);" id="solverStateBadge">CONVERGED</span>
+            <span class="ribbon-sub">Contraction ‖T‖ &lt; 1</span>
           </div>
-          <div class="metric-sub">Banach Contraction ‖T‖ &lt; 1</div>
         </div>
-      </div>
+      </section>
 
       <!-- Dropzone for .zbf -->
-      <label class="dropzone-bar" id="dropzoneReceiver" for="fileInputReceiver">
+      <label class="file-drop-area" id="dropzoneReceiver" for="fileInputReceiver">
         <span>📥 <strong>Upload or drop a received <code>.zbf</code> wire packet</strong> to run offline recovery</span>
-        <span style="font-family:var(--mono);color:var(--cyan);">Simulate Incoming Stream</span>
+        <span style="font-family:var(--mono);color:var(--indigo);">Simulate Wireless Reception</span>
         <input id="fileInputReceiver" type="file" accept=".zbf,image/*" />
       </label>
-    </section>
+    </main>
 
-    <!-- Hidden element anchors to keep background bindings intact -->
-    <div class="sr-only-metric">
-      <span id="bwBadge">72.5% SAVED</span>
-      <span id="deltaBadge">SMART Δ +5.5 dB</span>
+    <!-- Hidden compatibility elements to maintain pure zero-error binding -->
+    <div class="hidden-state">
+      <span id="bwBadge"></span>
+      <span id="deltaBadge"></span>
       <span id="btnExportZbf"></span>
       <span id="bitmaskBreakdown"></span>
       <span id="tupleBytesVal"></span>
@@ -748,7 +825,7 @@
         return v < 0 ? 0 : (v > 255 ? 255 : v);
       }
 
-      /* ── Presets ── */
+      /* ── Educational Presets ── */
       function drawThickSegment(mat, rows, cols, r0, c0, r1, c1, thickness, val) {
         const dr = r1 - r0, dc = c1 - c0;
         const len2 = dr * dr + dc * dc;
@@ -937,7 +1014,7 @@
         return { rawBytes, tupleBytes, tupleSavedPct, bitmapBytes, bitmaskBytes, bitmaskSavedPct };
       }
 
-      /* ── IDW Basin Init ── */
+      /* ── Two-Pass IDW ── */
       function idwPass(m, mask, rows, cols, hw) {
         const p = 2.0;
         for (let r = 0; r < rows; r++) {
@@ -1352,7 +1429,6 @@
       function handleImageFile(file) {
         if (!file) return;
 
-        // If .zbf wire packet is uploaded
         if (file.name.toLowerCase().endsWith(".zbf")) {
           const reader = new FileReader();
           reader.onload = () => {
@@ -1374,7 +1450,6 @@
           return;
         }
 
-        // Image file upload
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
