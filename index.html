@@ -3,329 +3,523 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroBand-Restore | Offline Anisotropic Fixed-Point Reconstruction</title>
+  <title>ZeroBand-Restore | Fixed-Point Reconstruction Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b10;
-      --bg-panel: #0d131c;
-      --bg-elev: #121a26;
-      --bg-code: #090e14;
-      --border: #1e2b3c;
-      --border-hi: #2d425c;
-      --text: #e2ecf7;
-      --text-dim: #7f93ab;
-      --cyan: #2de2e6;
-      --cyan-dim: rgba(45, 226, 230, 0.14);
-      --green: #38e58d;
-      --green-dim: rgba(56, 229, 141, 0.14);
-      --amber: #f5b942;
-      --crimson: #e04f5f;
-      --crimson-dim: rgba(224, 79, 95, 0.16);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #090a0f;
+      --bg-card: rgba(15, 18, 25, 0.85);
+      --bg-card-subtle: rgba(20, 24, 34, 0.6);
+      --bg-elevated: #141722;
+      --bg-inset: #0c0e14;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-focus: #6366f1;
+      
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --indigo: #6366f1;
+      --indigo-glow: rgba(99, 102, 241, 0.25);
+      --indigo-subtle: rgba(99, 102, 241, 0.12);
+      
+      --cyan: #38bdf8;
+      --cyan-subtle: rgba(56, 189, 248, 0.12);
+      
+      --emerald: #10b981;
+      --emerald-subtle: rgba(16, 185, 129, 0.12);
+      
+      --amber: #f59e0b;
+      --amber-subtle: rgba(245, 158, 11, 0.12);
+      
+      --rose: #f43f5e;
+      --rose-subtle: rgba(244, 63, 94, 0.14);
+      
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+      
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
     }
 
-    * { box-sizing: border-box; }
-
-    html, body {
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      background:
-        radial-gradient(1200px 600px at 15% -10%, rgba(45, 226, 230, 0.08), transparent 60%),
-        radial-gradient(900px 500px at 90% 0%, rgba(56, 229, 141, 0.06), transparent 55%),
-        var(--bg);
+    }
+
+    html, body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.06), transparent),
+        radial-gradient(ellipse 50% 30% at 10% 25%, rgba(56, 189, 248, 0.05), transparent);
+      background-attachment: fixed;
       color: var(--text);
       font-family: var(--sans);
+      font-size: 14px;
       line-height: 1.5;
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .wrap {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 20px 18px 40px;
+      padding: 24px 20px 48px;
     }
 
-    /* Header */
-    .hero {
+    /* ── Header ── */
+    .header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 16px 20px;
-      background: var(--bg-panel);
+      gap: 16px;
+      padding: 20px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      margin-bottom: 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
     }
 
-    .brand-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      background: var(--cyan-dim);
-      border: 1px solid rgba(45, 226, 230, 0.3);
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      margin: 3px 0 0;
-      font-size: 0.9rem;
-      color: var(--text-dim);
-    }
-
-    .hero-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-
-    .pill {
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      color: var(--text-dim);
-    }
-    .pill strong { color: var(--text); }
-
-    /* Control Workbench */
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 12px;
-      padding: 16px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 16px;
-      align-items: end;
-    }
-
-    .ctrl-group {
+    .header-main {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .ctrl-preset { grid-column: span 3; }
-    .ctrl-mode   { grid-column: span 3; }
-    .ctrl-drop   { grid-column: span 3; }
-    .ctrl-actions { grid-column: span 3; display: flex; gap: 8px; flex-wrap: wrap; }
-    .ctrl-upload { grid-column: span 12; }
-
-    @media (max-width: 960px) {
-      .ctrl-preset, .ctrl-mode, .ctrl-drop, .ctrl-actions { grid-column: span 6; }
-    }
-    @media (max-width: 600px) {
-      .ctrl-preset, .ctrl-mode, .ctrl-drop, .ctrl-actions { grid-column: span 12; }
-    }
-
-    label.ctrl-label {
+    .track-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--mono);
       font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
+      color: var(--cyan);
+      background: var(--cyan-subtle);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      width: fit-content;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 680px;
+    }
+
+    .header-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       align-items: center;
     }
 
-    label.ctrl-label .val {
-      color: var(--cyan);
-      font-weight: 700;
-    }
-
-    select, button {
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 13px;
-      border-radius: 7px;
-      border: 1px solid var(--border-hi);
-      background: var(--bg-elev);
-      color: var(--text);
-      padding: 9px 11px;
-      outline: none;
-      transition: border-color 0.15s, background 0.15s, transform 0.08s;
-    }
-
-    select:focus, button:focus-visible {
-      border-color: var(--cyan);
-    }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
     }
 
-    .seg-btn {
-      cursor: pointer;
-      text-align: center;
-      font-size: 12px;
-      padding: 9px 8px;
-      background: var(--bg-code);
+    .chip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ── Controls Section ── */
+    .controls {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 2.5fr 2.5fr 2fr;
+      gap: 16px;
+      align-items: end;
+    }
+
+    @media (max-width: 980px) {
+      .controls-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ctrl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--text-dim);
     }
 
+    .ctrl-header .val {
+      font-family: var(--mono);
+      color: var(--indigo);
+      font-weight: 600;
+      text-transform: none;
+    }
+
+    /* Form Controls */
+    select {
+      width: 100%;
+      height: 40px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    select:hover {
+      border-color: var(--border-hover);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    select:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-glow);
+    }
+
+    /* Segmented pill buttons */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-inset);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      height: 40px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
     .seg-btn.active {
-      background: var(--cyan-dim);
-      border-color: var(--cyan);
-      color: var(--cyan);
-      font-weight: 700;
+      background: var(--indigo);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px var(--indigo-glow);
+    }
+
+    /* Slider */
+    .slider-wrap {
+      height: 40px;
+      display: flex;
+      align-items: center;
     }
 
     input[type="range"] {
       width: 100%;
-      accent-color: var(--cyan);
+      height: 6px;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-full);
+      outline: none;
       cursor: pointer;
-      height: 28px;
-      margin: 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--indigo);
+      box-shadow: 0 0 10px var(--indigo-glow);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      height: 40px;
+    }
+
+    .btn {
+      height: 40px;
+      border-radius: var(--radius-md);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 16px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+      user-select: none;
+      flex: 1;
     }
 
     .btn-primary {
-      flex: 1 1 auto;
-      cursor: pointer;
-      background: linear-gradient(135deg, #1698a0, #23c782);
-      color: #041014;
-      font-weight: 700;
-      border: none;
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: #fff;
+      box-shadow: 0 2px 10px var(--indigo-glow);
     }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px var(--indigo-glow);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
 
     .btn-secondary {
-      flex: 1 1 auto;
-      cursor: pointer;
-      background: var(--bg-elev);
-      color: var(--amber);
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      font-weight: 600;
-    }
-    .btn-secondary:hover {
-      background: rgba(245, 185, 66, 0.1);
-      border-color: var(--amber);
-    }
-    .btn-secondary.active {
-      background: rgba(245, 185, 66, 0.18);
-      border-color: var(--amber);
-      box-shadow: 0 0 12px rgba(245, 185, 66, 0.2);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
-    /* Drag-and-drop image upload */
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-hover);
+      color: #fff;
+    }
+
+    .btn-secondary.active {
+      background: var(--amber-subtle);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Dropzone */
     .dropzone {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 10px 14px;
-      border: 1px dashed var(--border-hi);
-      border-radius: 8px;
-      background: var(--bg-code);
+      padding: 11px 16px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.015);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: all 0.15s ease;
       font-size: 12.5px;
-      color: var(--text-dim);
-    }
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--cyan);
-      background: rgba(45, 226, 230, 0.05);
-      color: var(--text);
-    }
-    .dropzone code {
-      font-family: var(--mono);
-      color: var(--cyan);
-      font-size: 12px;
-    }
-    .dropzone input[type="file"] { display: none; }
-    .upload-status {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--green);
+      color: var(--text-muted);
     }
 
-    /* Telemetry Cards */
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--indigo);
+      background: var(--indigo-subtle);
+      color: var(--text);
+    }
+
+    .dropzone-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone-label code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+    }
+
+    .dropzone input[type="file"] { display: none; }
+
+    .upload-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--emerald);
+      font-weight: 500;
+    }
+
+    /* ── Telemetry KPI Grid ── */
     .telemetry-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 16px;
+      margin-bottom: 20px;
     }
-    @media (max-width: 920px) {
+
+    @media (max-width: 900px) {
       .telemetry-grid { grid-template-columns: 1fr; }
     }
 
     .card {
-      background: var(--bg-panel);
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
     }
 
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--mono);
       font-size: 11px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       color: var(--text-dim);
     }
 
     .badge {
-      padding: 2px 7px;
-      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-family: var(--mono);
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: 0.03em;
     }
-    .badge-cyan { background: var(--cyan-dim); color: var(--cyan); }
-    .badge-green { background: var(--green-dim); color: var(--green); }
-    .badge-crimson { background: var(--crimson-dim); color: var(--crimson); }
+
+    .badge-cyan { background: var(--cyan-subtle); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .badge-green { background: var(--emerald-subtle); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-crimson { background: var(--rose-subtle); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.25); }
 
     .btn-mini {
-      padding: 2px 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      border-radius: 4px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      background: var(--bg-elev);
-      color: var(--cyan);
-      border: 1px solid rgba(45, 226, 230, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
+
     .btn-mini:hover {
-      background: var(--cyan-dim);
-      border-color: var(--cyan);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-color: var(--border-hover);
     }
 
     .big-stat {
@@ -334,68 +528,93 @@
       gap: 10px;
       flex-wrap: wrap;
     }
+
     .big-stat .num {
       font-family: var(--mono);
-      font-size: 1.65rem;
+      font-size: 2.1rem;
       font-weight: 700;
-      color: var(--text);
-      line-height: 1.1;
+      color: #fff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
     }
+
     .big-stat .unit {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--cyan);
+      font-size: 12.5px;
+      color: var(--text-muted);
     }
 
     .sub-metrics {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
-      font-family: var(--mono);
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
       font-size: 12px;
       border-top: 1px solid var(--border);
-      padding-top: 8px;
+      padding-top: 12px;
     }
-    .sub-metrics .k { color: var(--text-dim); }
-    .sub-metrics .v { color: var(--text); font-weight: 600; text-align: right; }
-    .kv { display: flex; justify-content: space-between; gap: 6px; }
 
-    /* Progress bar */
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kv .k {
+      color: var(--text-dim);
+      font-size: 11.5px;
+    }
+
+    .kv .v {
+      font-family: var(--mono);
+      color: var(--text);
+      font-weight: 500;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Progress Bar */
     .prog-wrap {
       width: 100%;
-      height: 9px;
-      border-radius: 999px;
-      background: var(--bg-code);
-      border: 1px solid var(--border);
+      height: 6px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.06);
       overflow: hidden;
+      margin: 2px 0;
     }
+
     .prog-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--green));
-      transition: width 0.06s linear;
+      background: linear-gradient(90deg, var(--indigo), var(--emerald));
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+      transition: width 0.08s ease-out;
     }
 
-    /* 3-Canvas Visual Workbench */
+    /* ── 3-Canvas Visual Workbench ── */
     .canvases-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    @media (max-width: 880px) {
+
+    @media (max-width: 900px) {
       .canvases-grid { grid-template-columns: 1fr; }
     }
 
     .canvas-card {
-      background: var(--bg-panel);
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
     }
 
     .canvas-title {
@@ -403,14 +622,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--text);
     }
+
     .canvas-sub {
-      font-weight: 400;
+      font-family: var(--mono);
       font-size: 11px;
+      font-weight: 400;
       color: var(--text-dim);
     }
 
@@ -421,10 +641,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #05080c;
-      border: 1px solid var(--border-hi);
-      border-radius: 6px;
+      background: #050608;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
       overflow: hidden;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+      position: relative;
     }
 
     canvas.pixel-view {
@@ -439,92 +661,118 @@
       width: 100%;
       display: flex;
       justify-content: space-between;
-      font-family: var(--mono);
       font-size: 11px;
+      font-family: var(--mono);
       color: var(--text-dim);
-    }
-    .swatch {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      vertical-align: middle;
-      margin-right: 4px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    /* Collapsible Math & C Engine Card */
-    details.math-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 18px;
+    .swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
     }
+
+    /* ── Collapsible Math Documentation Card ── */
+    details.math-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
     details.math-card summary {
       cursor: pointer;
-      font-family: var(--mono);
       font-size: 13px;
-      font-weight: 700;
-      color: var(--cyan);
+      font-weight: 600;
+      color: var(--text);
       list-style: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      user-select: none;
     }
+
     details.math-card summary::-webkit-details-marker { display: none; }
+
     details.math-card summary::after {
-      content: "+ expand";
+      content: "View Derivation ▾";
+      font-family: var(--mono);
       font-size: 11px;
-      color: var(--text-dim);
-      font-weight: 400;
+      color: var(--indigo);
+      font-weight: 500;
+      background: var(--indigo-subtle);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
     }
-    details.math-card[open] summary::after { content: "− collapse"; }
+
+    details.math-card[open] summary::after {
+      content: "Collapse ▴";
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.04);
+    }
 
     .math-body {
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 16px;
-      font-size: 13.5px;
-      color: var(--text-dim);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
     }
-    @media (max-width: 820px) {
+
+    @media (max-width: 840px) {
       .math-body { grid-template-columns: 1fr; }
     }
+
     .math-box {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
     }
+
     .math-box h3 {
-      margin: 0 0 8px;
-      font-family: var(--mono);
       font-size: 12px;
-      color: var(--text);
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      color: #fff;
+      margin-bottom: 8px;
     }
+
     .eq {
       font-family: var(--mono);
-      font-size: 12px;
-      color: var(--green);
-      background: rgba(56, 229, 141, 0.06);
-      border-left: 2px solid var(--green);
-      padding: 6px 10px;
-      margin: 8px 0;
+      font-size: 11.5px;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.07);
+      border-left: 2px solid var(--emerald);
+      padding: 7px 10px;
+      margin: 10px 0;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       overflow-x: auto;
       white-space: pre-wrap;
     }
+
     pre.cli-block {
-      margin: 8px 0 0;
+      margin: 10px 0 0;
       padding: 10px 12px;
-      background: #05080c;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      background: #050608;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
       font-family: var(--mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--cyan);
       overflow-x: auto;
     }
@@ -532,93 +780,110 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- Hero Header -->
-    <header class="hero">
-      <div>
-        <div class="brand-tag">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-main">
+        <div class="track-badge">
           <span class="pulse-dot"></span>
-          Wale Lab NextGen AI Hackathon · Track 1: Zero-Bandwidth &amp; Localized Learning
+          Wale Lab NextGen AI · Track 1: Zero-Bandwidth &amp; Localized Learning
         </div>
         <h1>ZeroBand-Restore Workbench</h1>
         <p class="subtitle">
-          100% client-side offline reconstruction via Two-Pass IDW &amp; Perona–Malik Anisotropic SOR Fixed-Point Contraction
+          Pure client-side edge reconstruction: Two-Pass IDW basin seeding &amp; Perona–Malik Anisotropic Gauss–Seidel fixed-point solver.
         </p>
       </div>
-      <div class="hero-badges">
-        <span class="pill">Solver: <strong>TypedArray C-Port</strong></span>
-        <span class="pill">K = <strong>25.0</strong> · ω = <strong>1.25</strong></span>
-        <span class="pill">Tol = <strong>1e-3</strong></span>
+      <div class="header-chips">
+        <span class="chip">Solver: <strong>TypedArray C-Port</strong></span>
+        <span class="chip">K = <strong>25.0</strong> · ω = <strong>1.25</strong></span>
+        <span class="chip">Tol = <strong>1e-3</strong></span>
       </div>
     </header>
 
-    <!-- Controls -->
+    <!-- Controls Section -->
     <section class="controls" aria-label="Simulation Controls">
-      <div class="ctrl-group ctrl-preset">
-        <label class="ctrl-label" for="presetSelect">
-          <span>Input Matrix / Preset</span>
-          <span class="val" id="dimsReadout">128×128</span>
-        </label>
-        <select id="presetSelect">
-          <option value="diagram128" selected>Diagram (128×128)</option>
-          <option value="diagram64">Diagram (64×64)</option>
-          <option value="circuit64">Circuit (64×64)</option>
-          <option value="geometry64">Geometry (64×64)</option>
-          <option value="custom" id="customOption" disabled>Custom Uploaded Image</option>
-        </select>
-      </div>
+      <div class="controls-grid">
+        <!-- Preset Matrix -->
+        <div class="ctrl-col">
+          <div class="ctrl-header">
+            <label for="presetSelect">Input Matrix / Preset</label>
+            <span class="val" id="dimsReadout">128×128</span>
+          </div>
+          <select id="presetSelect">
+            <option value="diagram128" selected>Diagram (128×128)</option>
+            <option value="diagram64">Diagram (64×64)</option>
+            <option value="circuit64">Circuit (64×64)</option>
+            <option value="geometry64">Geometry (64×64)</option>
+            <option value="custom" id="customOption" disabled>Custom Uploaded Image</option>
+          </select>
+        </div>
 
-      <div class="ctrl-group ctrl-mode">
-        <label class="ctrl-label">
-          <span>Zero-BW Sampling Mode</span>
-          <span class="val" id="seedReadout">seed 42</span>
-        </label>
-        <div class="segmented" role="group" aria-label="Sampling Mode">
-          <button type="button" class="seg-btn active" id="btnModeSmart" data-mode="smart">
-            Smart Edge-Aware
-          </button>
-          <button type="button" class="seg-btn" id="btnModeUniform" data-mode="uniform">
-            Uniform Random
-          </button>
+        <!-- Sampling Mode -->
+        <div class="ctrl-col">
+          <div class="ctrl-header">
+            <span>Sampling Strategy</span>
+            <span class="val" id="seedReadout">seed 42</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Sampling Mode">
+            <button type="button" class="seg-btn active" id="btnModeSmart" data-mode="smart">
+              Smart Edge-Aware
+            </button>
+            <button type="button" class="seg-btn" id="btnModeUniform" data-mode="uniform">
+              Uniform Random
+            </button>
+          </div>
+        </div>
+
+        <!-- Dropout Slider -->
+        <div class="ctrl-col">
+          <div class="ctrl-header">
+            <label for="dropSlider">Pixel Dropout Rate</label>
+            <span class="val" id="dropVal">85%</span>
+          </div>
+          <div class="slider-wrap">
+            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="ctrl-col">
+          <div class="ctrl-header">
+            <span>Execution Mode</span>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn btn-primary" id="btnRun">▶ Animate</button>
+            <button type="button" class="btn btn-secondary" id="btnInstant" title="Run full SOR loop synchronously">
+              ⚡ Instant
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="ctrl-group ctrl-drop">
-        <label class="ctrl-label" for="dropSlider">
-          <span>Dropped Pixels (Sentinel -1.0)</span>
-          <span class="val" id="dropVal">85%</span>
-        </label>
-        <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
-      </div>
-
-      <div class="ctrl-group ctrl-actions">
-        <button type="button" class="btn-primary" id="btnRun">▶ Live Animate</button>
-        <button type="button" class="btn-secondary" id="btnInstant" title="Run full SOR loop synchronously">
-          ⚡ Instant Solve
-        </button>
-      </div>
-
-      <div class="ctrl-group ctrl-upload">
-        <label class="dropzone" id="dropzone" for="fileInput">
+      <!-- File Upload & Drag-and-Drop Dropzone -->
+      <label class="dropzone" id="dropzone" for="fileInput">
+        <div class="dropzone-label">
+          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
           <span>
-            <strong>Upload / Drag &amp; Drop Any Image or <code>.zbf</code> Packet:</strong>
-            PNG, JPEG, WebP, GIF (auto-grayscale max 128px) or binary <code>.zbf</code> wire stream
+            <strong>Drop custom image or <code>.zbf</code> wire packet:</strong>
+            PNG, JPEG, WebP, GIF (auto-grayscale) or binary <code>.zbf</code> stream
           </span>
-          <span class="upload-status" id="uploadStatus">No custom file loaded</span>
-          <input id="fileInput" type="file" accept="image/*,.zbf" />
-        </label>
-      </div>
+        </div>
+        <span class="upload-status" id="uploadStatus">Ready</span>
+        <input id="fileInput" type="file" accept="image/*,.zbf" />
+      </label>
     </section>
 
-    <!-- Live Telemetry Cards -->
+    <!-- Telemetry Cards -->
     <section class="telemetry-grid" aria-label="Telemetry Metrics">
       <!-- Card 1: Wire Protocol -->
       <article class="card">
         <div class="card-head">
-          <span>Packed 1-Bit Bitmask Wire Savings</span>
-          <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span>Packed 1-Bit Wire Savings</span>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
             <button type="button" class="btn-mini" id="btnExportZbf" title="Download packed 1-bit bitmask binary wire packet (.zbf)">⬇ .zbf</button>
             <span class="badge badge-cyan" id="bwBadge">72.5% SAVED</span>
-          </span>
+          </div>
         </div>
         <div class="big-stat">
           <span class="num" id="bitmaskSavedPct">—</span>
@@ -627,12 +892,12 @@
         <div class="sub-metrics">
           <div class="kv"><span class="k">Raw Matrix</span><span class="v" id="rawBytesVal">—</span></div>
           <div class="kv"><span class="k">Bitmask Stream</span><span class="v" id="bitmaskBytesVal">—</span></div>
-          <div class="kv"><span class="k">4B + Bitmap + Val</span><span class="v" id="bitmaskBreakdown">—</span></div>
+          <div class="kv"><span class="k">4B + Mask + Val</span><span class="v" id="bitmaskBreakdown">—</span></div>
           <div class="kv"><span class="k">Coord Tuple</span><span class="v" id="tupleBytesVal">—</span></div>
         </div>
       </article>
 
-      <!-- Card 2: Quality & Smart vs Uniform Delta -->
+      <!-- Card 2: Quality & Delta -->
       <article class="card">
         <div class="card-head">
           <span>Reconstruction Quality</span>
@@ -653,12 +918,12 @@
       <!-- Card 3: Fixed-Point Convergence -->
       <article class="card">
         <div class="card-head">
-          <span>Banach Convergence Telemetry</span>
+          <span>Banach Fixed-Point Telemetry</span>
           <span class="badge badge-crimson" id="solverStateBadge">IDLE</span>
         </div>
         <div class="big-stat">
           <span class="num" id="iterVal">0</span>
-          <span class="unit">SOR sweeps · <strong id="runtimeVal">0.00 ms</strong></span>
+          <span class="unit">sweeps · <strong id="runtimeVal">0.00 ms</strong></span>
         </div>
         <div class="prog-wrap" aria-label="Log-scale convergence progress">
           <div class="prog-fill" id="progBar"></div>
@@ -670,7 +935,7 @@
       </article>
     </section>
 
-    <!-- 3-Canvas Workbench -->
+    <!-- 3-Canvas Visual Workbench -->
     <section class="canvases-grid" aria-label="Visual Matrix Workbench">
       <article class="canvas-card">
         <div class="canvas-title">
@@ -696,7 +961,7 @@
           <canvas id="canvasSparse" class="pixel-view" width="128" height="128"></canvas>
         </div>
         <div class="canvas-legend">
-          <span><span class="swatch" style="background:#b92020"></span>Dropped Sentinel (-1.0)</span>
+          <span><span class="swatch" style="background:#f43f5e"></span>Dropped Sentinel (-1.0)</span>
           <span><span class="swatch" style="background:#d9d9d9"></span>Known Anchor</span>
         </div>
       </article>
@@ -704,10 +969,10 @@
       <article class="canvas-card">
         <div class="canvas-title">
           <span>3. Banach Fixed-Point Reconstruction</span>
-          <span style="display:inline-flex;align-items:center;gap:6px;">
+          <div style="display:inline-flex;align-items:center;gap:6px;">
             <span class="canvas-sub" id="reconMeta">Live Anisotropic SOR</span>
             <button type="button" class="btn-mini" id="btnExportPng" title="Download 3-panel comparison PNG">⬇ PNG</button>
-          </span>
+          </div>
         </div>
         <div class="canvas-frame">
           <canvas id="canvasRecon" class="pixel-view" width="128" height="128"></canvas>
@@ -726,35 +991,25 @@
         <div class="math-box">
           <h3>1. Two-Pass IDW Basin Initialization</h3>
           <p>
-            Before iterative diffusion begins, every missing sentinel pixel (-1.0) is initialized using
-            Inverse Distance Weighting over surviving anchors in two passes (coarse window <code>hw = 12</code>
-            followed by fine local refinement <code>hw = 4</code>, exponent <code>p = 2</code>):
+            Missing sentinel pixels (-1.0) are seeded inside the contraction basin using Inverse Distance Weighting across surviving anchors (coarse pass <code>hw = 12</code> followed by fine refinement <code>hw = 4</code>, <code>p = 2</code>):
           </p>
           <div class="eq">X⁽⁰⁾(r,c) = Σ [ I(u,v) / d² ] / Σ [ 1 / d² ],   d² = (r−u)² + (c−v)²</div>
-          <p>
-            This seeds the solver inside the contraction basin and prevents wide-gap drift.
-          </p>
-
+          
           <h3>2. Perona–Malik Edge-Preserving Conduction</h3>
           <p>
-            Across the 8-connected neighborhood, directional gradients <code>|∇I|d = |X(i,j) − X(n_d)|</code>
-            modulate conduction with edge threshold <code>K = 25.0</code>:
+            Across the 8-connected neighborhood, directional gradients <code>|∇I|d = |X(i,j) − X(n_d)|</code> modulate conduction with edge threshold <code>K = 25.0</code>:
           </p>
           <div class="eq">g(∇I)d = 1 / (1 + (|∇I|d / K)²)</div>
         </div>
 
         <div class="math-box">
-          <h3>3. ℓ∞ Banach Space Contraction &amp; Gauss–Seidel SOR</h3>
+          <h3>3. ℓ∞ Banach Contraction &amp; Gauss–Seidel SOR</h3>
           <p>
-            Weights are strictly normalized per pixel (<code>w_d = g_d / Σ g_d'</code>) so
-            <code>Σ_{d=0..7} w_d = 1</code>. Because known anchor pixels remain locked (Dirichlet
-            boundary condition on a connected grid), every missing-pixel sweep forms a convex
-            combination tied to fixed anchors, ensuring <code>‖T‖∞ &lt; 1</code> over coupled sweeps.
-            By the Banach Fixed-Point Theorem, Gauss–Seidel SOR (<code>ω = 1.25</code>) converges to a
-            unique fixed point:
+            Weights are strictly normalized per pixel (<code>w_d = g_d / Σ g_d'</code>) so <code>Σ_{d=0..7} w_d = 1</code>. With known anchors held fixed, the operator forms a strict contraction in the complete metric space (<code>‖T‖∞ &lt; 1</code>), guaranteeing geometric convergence to a unique fixed point via Gauss–Seidel SOR (<code>ω = 1.25</code>):
           </p>
           <div class="eq">X⁽ᵏ⁺¹⁾(i,j) = clamp[0,255]( (1 − ω)·X⁽ᵏ⁾(i,j) + ω·Σ w_d·X(n_d) )</div>
-          <h3>4. Bare-Metal C99 Engine (zeroband_engine.c)</h3>
+          
+          <h3>4. Bare-Metal C99 Engine</h3>
           <pre class="cli-block">gcc -O3 -Wall zeroband_engine.c -o zeroband -lm
 ./zeroband --test --live
 ./run_demo.sh --ci</pre>
@@ -998,117 +1253,15 @@
         return { degraded, mask, anchors: selected };
       }
 
-      /* ── Two-Pass IDW Initialization (exact port of zeroband_engine.c) ── */
-      function idwInit(X, mask, rows, cols) {
-        const total = rows * cols;
-        let gsum = 0.0;
-        let gcnt = 0;
-        for (let i = 0; i < total; i++) {
-          if (mask[i]) {
-            gsum += X[i];
-            gcnt++;
-          }
-        }
-        const gmean = gcnt > 0 ? gsum / gcnt : 128.0;
+      /* ── Wire Protocol Stats (Packed 1-Bit Bitmask Stream) ── */
+      function computePayloadStats(rows, cols, anchors) {
+        const rawBytes = rows * cols;
+        const tupleBytes = 4 + anchors * 3;
+        const tupleSavedPct = Math.max(0, (1 - tupleBytes / rawBytes) * 100);
 
-        for (const hw of IDW_PASSES) {
-          for (let r = 0; r < rows; r++) {
-            const rMin = Math.max(0, r - hw);
-            const rMax = Math.min(rows - 1, r + hw);
-            for (let c = 0; c < cols; c++) {
-              const idx = r * cols + c;
-              if (mask[idx]) continue;
-
-              const cMin = Math.max(0, c - hw);
-              const cMax = Math.min(cols - 1, c + hw);
-              let ws = 0.0;
-              let vs = 0.0;
-
-              for (let nr = rMin; nr <= rMax; nr++) {
-                const dr = nr - r;
-                const dr2 = dr * dr;
-                for (let nc = cMin; nc <= cMax; nc++) {
-                  const nidx = nr * cols + nc;
-                  if (nidx === idx || !mask[nidx]) continue;
-                  const dc = nc - c;
-                  const w = 1.0 / (dr2 + dc * dc); // p = 2
-                  ws += w;
-                  vs += w * X[nidx];
-                }
-              }
-
-              if (ws > 0.0) X[idx] = vs / ws;
-              else if (X[idx] === SENTINEL) X[idx] = gmean;
-            }
-          }
-        }
-      }
-
-      /* ── Single Gauss-Seidel SOR Sweep (Perona-Malik K=25, omega=1.25) ── */
-      function sorSweep(X, mask, rows, cols) {
-        let infNorm = 0.0;
-        const kInvSq = 1.0 / (K_CONDUCT * K_CONDUCT);
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const idx = r * cols + c;
-            if (mask[idx]) continue; // anchor locked
-
-            const oldVal = X[idx];
-            let gsum = 0.0;
-            let vsum = 0.0;
-            let valid = 0;
-
-            for (let d = 0; d < 8; d++) {
-              const nr = r + DR[d];
-              const nc = c + DC[d];
-              if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
-              const nbr = X[nr * cols + nc];
-              const diff = oldVal - nbr;
-              const g = 1.0 / (1.0 + diff * diff * kInvSq);
-              gsum += g;
-              vsum += g * nbr;
-              valid++;
-            }
-
-            let nv = oldVal;
-            if (valid > 0 && gsum > 1e-12) {
-              nv = (1.0 - SOR_OMEGA) * oldVal + SOR_OMEGA * (vsum / gsum);
-              if (nv < 0.0) nv = 0.0;
-              else if (nv > 255.0) nv = 255.0;
-              X[idx] = nv;
-            }
-            const delta = Math.abs(nv - oldVal);
-            if (delta > infNorm) infNorm = delta;
-          }
-        }
-        return infNorm;
-      }
-
-      function solveSync(gt, rows, cols, dropRate, mode) {
-        const { degraded, mask, anchors } = applyCompression(gt, rows, cols, dropRate, mode, SEED);
-        const X = new Float32Array(degraded);
-        idwInit(X, mask, rows, cols);
-        let iter = 0;
-        let infNorm = 1e30;
-        while (iter < MAX_ITER && infNorm >= TOL) {
-          infNorm = sorSweep(X, mask, rows, cols);
-          iter++;
-        }
-        return { X, degraded, mask, anchors, iter, infNorm };
-      }
-
-      /* ── Payload Accounting & Validation Metrics ── */
-      function computePayloadStats(rows, cols, numAnchors) {
-        const total = rows * cols;
-        const rawBytes = total;
-        const coordBytes = (rows <= 256 && cols <= 256) ? 2 : 4;
-        const tupleBytes = 4 + numAnchors * (coordBytes + 1);
-        const tupleSavedPct = rawBytes > 0 ? 100.0 * (1.0 - tupleBytes / rawBytes) : 0.0;
-
-        const bitmapBytes = Math.ceil(total / 8);
-        const bitmaskBytes = 4 + bitmapBytes + numAnchors;
-        const bitmaskSavedPct = rawBytes > 0 ? 100.0 * (1.0 - bitmaskBytes / rawBytes) : 0.0;
+        const bitmapBytes = Math.ceil(rawBytes / 8);
+        const bitmaskBytes = 4 + bitmapBytes + anchors;
+        const bitmaskSavedPct = Math.max(0, (1 - bitmaskBytes / rawBytes) * 100);
 
         return {
           rawBytes,
@@ -1117,17 +1270,128 @@
           bitmapBytes,
           bitmaskBytes,
           bitmaskSavedPct,
-          dropPct: total > 0 ? 100.0 * (1.0 - numAnchors / total) : 0.0,
         };
       }
 
-      function computeMetrics(gt, restored, total) {
-        let sse = 0.0;
-        let sae = 0.0;
-        let sumX = 0.0;
-        let sumY = 0.0;
+      /* ── IDW Initialization (coarse hw=12, then fine hw=4) ── */
+      function idwPass(m, mask, rows, cols, hw) {
+        const p = 2.0;
+        for (let r = 0; r < rows; r++) {
+          const r0 = Math.max(0, r - hw);
+          const r1 = Math.min(rows - 1, r + hw);
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (mask[idx]) continue;
 
+            const c0 = Math.max(0, c - hw);
+            const c1 = Math.min(cols - 1, c + hw);
+            let wSum = 0.0;
+            let vSum = 0.0;
+
+            for (let u = r0; u <= r1; u++) {
+              for (let v = c0; v <= c1; v++) {
+                const uIdx = u * cols + v;
+                if (!mask[uIdx]) continue;
+                const d2 = (r - u) * (r - u) + (c - v) * (c - v);
+                if (d2 === 0) continue;
+                const w = 1.0 / Math.pow(d2, p * 0.5);
+                wSum += w;
+                vSum += w * m[uIdx];
+              }
+            }
+            if (wSum > 0.0) m[idx] = vSum / wSum;
+          }
+        }
+      }
+
+      function idwInit(m, mask, rows, cols) {
+        for (let k = 0; k < IDW_PASSES.length; k++) {
+          idwPass(m, mask, rows, cols, IDW_PASSES[k]);
+        }
+        // Fallback global mean for any completely isolated pixels
+        let anchorSum = 0.0, anchorCount = 0;
+        const total = rows * cols;
         for (let i = 0; i < total; i++) {
+          if (mask[i]) {
+            anchorSum += m[i];
+            anchorCount++;
+          }
+        }
+        const fallback = anchorCount > 0 ? anchorSum / anchorCount : 128.0;
+        for (let i = 0; i < total; i++) {
+          if (!mask[i] && m[i] === SENTINEL) m[i] = fallback;
+        }
+      }
+
+      /* ── Anisotropic Conduction & Gauss–Seidel SOR Sweep ── */
+      function sorSweep(m, mask, rows, cols) {
+        const invK2 = 1.0 / (K_CONDUCT * K_CONDUCT);
+        let maxErr = 0.0;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            if (mask[idx]) continue;
+
+            const centerVal = m[idx];
+            let gSum = 0.0;
+            const g = [0, 0, 0, 0, 0, 0, 0, 0];
+            const nVal = [0, 0, 0, 0, 0, 0, 0, 0];
+            const valid = [false, false, false, false, false, false, false, false];
+
+            for (let d = 0; d < 8; d++) {
+              const nr = r + DR[d];
+              const nc = c + DC[d];
+              if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                valid[d] = true;
+                const v = m[nr * cols + nc];
+                nVal[d] = v;
+                const diff = centerVal - v;
+                const cond = 1.0 / (1.0 + diff * diff * invK2);
+                g[d] = cond;
+                gSum += cond;
+              }
+            }
+
+            let lap = 0.0;
+            if (gSum > 0.0) {
+              const invGSum = 1.0 / gSum;
+              for (let d = 0; d < 8; d++) {
+                if (valid[d]) lap += g[d] * invGSum * nVal[d];
+              }
+            } else {
+              lap = centerVal;
+            }
+
+            let nextVal = (1.0 - SOR_OMEGA) * centerVal + SOR_OMEGA * lap;
+            nextVal = clamp255(nextVal);
+
+            const err = Math.abs(nextVal - centerVal);
+            if (err > maxErr) maxErr = err;
+            m[idx] = nextVal;
+          }
+        }
+        return maxErr;
+      }
+
+      /* ── Sync Solver for Alternate Mode (Live Delta Baseline) ── */
+      function solveSync(gt, rows, cols, dropRate, mode) {
+        const comp = applyCompression(gt, rows, cols, dropRate, mode, SEED);
+        const X = new Float32Array(comp.degraded);
+        idwInit(X, comp.mask, rows, cols);
+        let iter = 0;
+        let infNorm = 1e30;
+        while (iter < MAX_ITER && infNorm >= TOL) {
+          infNorm = sorSweep(X, comp.mask, rows, cols);
+          iter++;
+        }
+        return { X, iter, infNorm, anchors: comp.anchors };
+      }
+
+      /* ── Metrics Evaluation (MSE, RMSE, MAE, PSNR, Global SSIM) ── */
+      function computeMetrics(gt, restored, n) {
+        let sse = 0.0, sae = 0.0, sumX = 0.0, sumY = 0.0;
+        for (let i = 0; i < n; i++) {
           const x = gt[i];
           const y = restored[i];
           const d = y - x;
@@ -1136,87 +1400,79 @@
           sumX += x;
           sumY += y;
         }
-
-        const mse = sse / total;
+        const mse = sse / n;
         const rmse = Math.sqrt(mse);
-        const mae = sae / total;
-        const psnr = rmse < 1e-10 ? 99.99 : 20.0 * Math.log10(255.0 / rmse);
+        const mae = sae / n;
+        const psnr = mse < 1e-12 ? 99.99 : 10.0 * Math.log10((255.0 * 255.0) / mse);
 
-        const muX = sumX / total;
-        const muY = sumY / total;
-        let varX = 0.0;
-        let varY = 0.0;
-        let covXY = 0.0;
-        for (let i = 0; i < total; i++) {
+        const muX = sumX / n;
+        const muY = sumY / n;
+        let varX = 0.0, varY = 0.0, covXY = 0.0;
+        for (let i = 0; i < n; i++) {
           const dx = gt[i] - muX;
           const dy = restored[i] - muY;
           varX += dx * dx;
           varY += dy * dy;
           covXY += dx * dy;
         }
-        const denomN = Math.max(1, total - 1);
+        const denomN = n > 1 ? n - 1 : 1;
         varX /= denomN;
         varY /= denomN;
         covXY /= denomN;
 
-        const c1 = (0.01 * 255.0) ** 2;
-        const c2 = (0.03 * 255.0) ** 2;
-        const num = (2.0 * muX * muY + c1) * (2.0 * covXY + c2);
-        const den = (muX * muX + muY * muY + c1) * (varX + varY + c2);
-        const ssim = den > 0.0 ? num / den : 1.0;
+        const c1 = (0.01 * 255.0) * (0.01 * 255.0);
+        const c2 = (0.03 * 255.0) * (0.03 * 255.0);
+        const ssim = ((2.0 * muX * muY + c1) * (2.0 * covXY + c2)) /
+                     ((muX * muX + muY * muY + c1) * (varX + varY + c2));
 
         return { mse, rmse, mae, psnr, ssim };
       }
 
-      /* ── Canvas Rendering Helpers ── */
-      function renderMatrixToCanvas(canvas, data, rows, cols, highlightSentinels) {
+      /* ── Canvas Rendering ── */
+      function renderMatrixToCanvas(canvas, mat, rows, cols, isWirePayload) {
         if (canvas.width !== cols || canvas.height !== rows) {
           canvas.width = cols;
           canvas.height = rows;
         }
-        // Maintain crisp aspect ratio inside 256x256 frame
-        const scale = 256 / Math.max(rows, cols);
-        canvas.style.width = `${Math.round(cols * scale)}px`;
-        canvas.style.height = `${Math.round(rows * scale)}px`;
-
         const ctx = canvas.getContext("2d");
-        const img = ctx.createImageData(cols, rows);
-        const buf = img.data;
-        const n = rows * cols;
+        const imgData = ctx.createImageData(cols, rows);
+        const d = imgData.data;
 
-        for (let i = 0; i < n; i++) {
-          const v = data[i];
+        for (let i = 0; i < rows * cols; i++) {
           const p = i * 4;
-          if (highlightSentinels && v === SENTINEL) {
-            buf[p] = 158;
-            buf[p + 1] = 28;
-            buf[p + 2] = 36;
-            buf[p + 3] = 255;
+          const val = mat[i];
+          if (isWirePayload && val === SENTINEL) {
+            d[p] = 244;
+            d[p + 1] = 63;
+            d[p + 2] = 94;
+            d[p + 3] = 255;
           } else {
-            const g = Math.round(clamp255(v));
-            buf[p] = g;
-            buf[p + 1] = g;
-            buf[p + 2] = g;
-            buf[p + 3] = 255;
+            const v = Math.round(clamp255(val));
+            d[p] = v;
+            d[p + 1] = v;
+            d[p + 2] = v;
+            d[p + 3] = 255;
           }
         }
-        ctx.putImageData(img, 0, 0);
+        ctx.putImageData(imgData, 0, 0);
       }
 
-      /* ── UI State & Elements ── */
+      /* ── Application State & DOM Bindings ── */
       const els = {
         presetSelect: document.getElementById("presetSelect"),
-        customOption: document.getElementById("customOption"),
         dimsReadout: document.getElementById("dimsReadout"),
+        seedReadout: document.getElementById("seedReadout"),
         btnModeSmart: document.getElementById("btnModeSmart"),
         btnModeUniform: document.getElementById("btnModeUniform"),
         dropSlider: document.getElementById("dropSlider"),
         dropVal: document.getElementById("dropVal"),
         btnRun: document.getElementById("btnRun"),
         btnInstant: document.getElementById("btnInstant"),
+
         dropzone: document.getElementById("dropzone"),
         fileInput: document.getElementById("fileInput"),
         uploadStatus: document.getElementById("uploadStatus"),
+        customOption: document.getElementById("customOption"),
 
         bwBadge: document.getElementById("bwBadge"),
         btnExportZbf: document.getElementById("btnExportZbf"),
@@ -1255,15 +1511,15 @@
         mode: "smart",
         dropRate: 0.85,
         instantMode: false,
-        customImage: null, // { data, rows, cols, name }
-        customZbf: null,   // { degraded, mask, anchors, rows, cols, name }
+        customImage: null,
+        customZbf: null,
         gt: null,
         rows: 128,
         cols: 128,
         lastDegraded: null,
         lastAnchors: 0,
         rafId: null,
-        baselineOther: null, // metrics for alternate mode to display live Smart vs Uniform delta
+        baselineOther: null,
       };
 
       function loadSourceMatrix() {
@@ -1298,10 +1554,10 @@
 
         els.bwBadge.textContent = `${p.bitmaskSavedPct.toFixed(1)}% SAVED`;
         els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(2)}%`;
-        els.rawBytesVal.textContent = `${p.rawBytes} B`;
-        els.bitmaskBytesVal.textContent = `${p.bitmaskBytes} B`;
+        els.rawBytesVal.textContent = `${p.rawBytes.toLocaleString()} B`;
+        els.bitmaskBytesVal.textContent = `${p.bitmaskBytes.toLocaleString()} B`;
         els.bitmaskBreakdown.textContent = `4 + ${p.bitmapBytes} + ${anchors}`;
-        els.tupleBytesVal.textContent = `${p.tupleBytes} B (${p.tupleSavedPct.toFixed(1)}%)`;
+        els.tupleBytesVal.textContent = `${p.tupleBytes.toLocaleString()} B (${p.tupleSavedPct.toFixed(1)}%)`;
 
         if (state.gt) {
           const m = computeMetrics(state.gt, X, total);
@@ -1338,7 +1594,6 @@
         els.infNormVal.textContent = infNorm >= 1e20 ? "—" : infNorm.toExponential(3);
         els.reconIterLegend.textContent = `Iter: ${iter}`;
 
-        // Log-scale convergence progress bar matching zeroband_engine.c
         const logHi = 2.0;
         const logTol = Math.log10(TOL);
         const logNow = Math.log10(Math.max(infNorm, 1e-15));
@@ -1400,9 +1655,7 @@
           state.baselineOther = null;
           renderMatrixToCanvas(els.canvasGT, degraded, rows, cols, true);
         } else {
-          // Render Ground Truth
           renderMatrixToCanvas(els.canvasGT, gt, rows, cols, false);
-          // Compress using active mode + precompute alternate mode baseline for live delta
           const comp = applyCompression(gt, rows, cols, dropRate, mode, SEED);
           degraded = comp.degraded;
           mask = comp.mask;
@@ -1415,13 +1668,11 @@
         state.lastDegraded = degraded;
         state.lastAnchors = anchors;
 
-        // Render Sparse Wire Payload (dropped sentinels tinted crimson red)
         renderMatrixToCanvas(els.canvasSparse, degraded, rows, cols, true);
         const retainedPct = (100 * anchors / total).toFixed(1);
         els.payloadMeta.textContent = `${retainedPct}% Anchors (${anchors}/${total})`;
         els.reconModeLegend.textContent = `Mode: ${mode === "smart" ? "Smart Edge-Aware" : "Uniform Random"}`;
 
-        // Two-Pass IDW Initialization
         const X = new Float32Array(degraded);
         const tStart = performance.now();
         idwInit(X, mask, rows, cols);
@@ -1436,19 +1687,18 @@
           const elapsed = performance.now() - tStart;
           renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
           updateTelemetryUI(iter, infNorm, elapsed, X, anchors, state.baselineOther);
-          els.solverStateBadge.textContent = "CONVERGED (SYNC)";
+          els.solverStateBadge.textContent = "CONVERGED";
           els.solverStateBadge.className = "badge badge-green";
           els.reconMeta.textContent = `Converged in ${iter} sweeps`;
           return;
         }
 
-        // Live animated convergence across requestAnimationFrame steps
         let iter = 0;
         let infNorm = 1e30;
         let computeMs = performance.now() - tStart;
         const sweepsPerFrame = rows >= 128 ? 2 : 1;
 
-        els.solverStateBadge.textContent = "CONVERGING";
+        els.solverStateBadge.textContent = "SOLVING";
         els.solverStateBadge.className = "badge badge-cyan";
         els.reconMeta.textContent = "Live Anisotropic SOR";
         renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
@@ -1478,7 +1728,6 @@
         state.rafId = requestAnimationFrame(stepFrame);
       }
 
-      /* ── Custom Image or .zbf Wire Packet Upload ── */
       function handleImageFile(file) {
         if (!file) return;
         if (file.name.toLowerCase().endsWith(".zbf")) {
@@ -1491,17 +1740,17 @@
               els.customOption.disabled = false;
               els.customOption.textContent = `Wire .zbf: ${file.name} (${decoded.cols}×${decoded.rows})`;
               els.presetSelect.value = "custom";
-              els.uploadStatus.textContent = `Decoded ${decoded.rows}×${decoded.cols} .zbf (${decoded.anchors} anchors)`;
+              els.uploadStatus.textContent = `Loaded ${decoded.rows}×${decoded.cols} .zbf`;
               startReconstruction();
             } catch (err) {
-              els.uploadStatus.textContent = `Invalid .zbf file: ${err.message}`;
+              els.uploadStatus.textContent = `Error: ${err.message}`;
             }
           };
           reader.readAsArrayBuffer(file);
           return;
         }
         if (!file.type.startsWith("image/")) {
-          els.uploadStatus.textContent = "Unsupported file type — choose an image or .zbf packet.";
+          els.uploadStatus.textContent = "Unsupported format";
           return;
         }
         const reader = new FileReader();
@@ -1531,7 +1780,7 @@
             els.customOption.disabled = false;
             els.customOption.textContent = `Custom: ${file.name} (${cols}×${rows})`;
             els.presetSelect.value = "custom";
-            els.uploadStatus.textContent = `Loaded ${cols}×${rows} grayscale matrix`;
+            els.uploadStatus.textContent = `Loaded ${cols}×${rows} image`;
             startReconstruction();
           };
           img.src = reader.result;
@@ -1548,6 +1797,7 @@
         els.btnModeUniform.classList.toggle("active", mode === "uniform");
         startReconstruction();
       }
+
       els.btnModeSmart.addEventListener("click", () => setMode("smart"));
       els.btnModeUniform.addEventListener("click", () => setMode("uniform"));
 
@@ -1633,7 +1883,7 @@
         out.height = ph;
         const octx = out.getContext("2d");
         octx.imageSmoothingEnabled = false;
-        octx.fillStyle = "#288caa";
+        octx.fillStyle = "#1e293b";
         octx.fillRect(0, 0, out.width, out.height);
         octx.drawImage(els.canvasGT, 0, 0, pw, ph);
         octx.drawImage(els.canvasSparse, pw + gap, 0, pw, ph);
@@ -1652,4 +1902,3 @@
   </script>
 </body>
 </html>
-

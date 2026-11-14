@@ -44,3 +44,4 @@ python3 zeroband_cli.py --image dataset/diagram_128.png --drop 0.85 --mode smart
 # Drag-and-drop any .png or .pgm into the live web prototype at:
 # https://emmyfly.github.io/zeroband-restore/
 ```
+
