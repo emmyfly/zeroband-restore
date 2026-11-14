@@ -1361,19 +1361,21 @@
       /* ── Local Asset Registry for Live Demo ── */
       const assetRegistry = new Map();
 
-      function registerAsset(gt, rows, cols, title, sourceCanvas) {
+      function registerAsset(gt, rows, cols, title, sourceCanvas, originalImage) {
         const asset = {
           gt: new Float32Array(gt),
           rows,
           cols,
           title,
           sourceCanvas,
+          originalImage,
           timestamp: Date.now()
         };
         assetRegistry.set(`${rows}x${cols}`, asset);
         assetRegistry.set(title, asset);
         state.matchedAsset = asset;
         state.sourceCanvas = sourceCanvas;
+        state.originalImage = originalImage;
         state.gt = asset.gt;
         state.rows = rows;
         state.cols = cols;
@@ -1465,14 +1467,22 @@
       }
 
       /* ── Sender Pipeline ── */
-      function loadAndCompressMatrix(gtMatrix, rows, cols, title, sourceCanvas) {
+      function loadAndCompressMatrix(gtMatrix, rows, cols, title, sourceCanvas, originalImage) {
         state.gt = gtMatrix;
         state.rows = rows;
         state.cols = cols;
         state.hasCustomOrSample = true;
         if (sourceCanvas) state.sourceCanvas = sourceCanvas;
+        if (originalImage) state.originalImage = originalImage;
 
-        renderMatrixToCanvas(els.canvasGT, gtMatrix, rows, cols, false);
+        if (state.originalImage) {
+          els.canvasGT.width = state.originalImage.width;
+          els.canvasGT.height = state.originalImage.height;
+          const ctx = els.canvasGT.getContext("2d");
+          ctx.drawImage(state.originalImage, 0, 0);
+        } else {
+          renderMatrixToCanvas(els.canvasGT, gtMatrix, rows, cols, false);
+        }
 
         // Immediate visual loading feedback
         els.btnSenderDownloadZbf.style.display = "none";
@@ -1605,7 +1615,12 @@
 
               setTimeout(() => {
                 els.receiverProcessingOverlay.style.display = "none";
-                if (state.sourceCanvas) {
+                if (state.originalImage) {
+                  els.canvasRecon.width = state.originalImage.width;
+                  els.canvasRecon.height = state.originalImage.height;
+                  const rCtx = els.canvasRecon.getContext("2d");
+                  rCtx.drawImage(state.originalImage, 0, 0);
+                } else if (state.sourceCanvas) {
                   els.canvasRecon.width = cols;
                   els.canvasRecon.height = rows;
                   const rCtx = els.canvasRecon.getContext("2d");
@@ -1658,6 +1673,7 @@
                 state.matchedAsset = matched;
                 state.gt = matched.gt;
                 state.sourceCanvas = matched.sourceCanvas;
+                state.originalImage = matched.originalImage;
               } else if (decoded.gt) {
                 state.gt = decoded.gt;
                 const off = document.createElement("canvas");
@@ -1704,18 +1720,19 @@
             }
 
             const title = `${file.name} (${img.width}×${img.height})`;
-            registerAsset(gray, rows, cols, title, off);
+            registerAsset(gray, rows, cols, title, off, img);
 
             if (state.activePortal === "receiver") {
               const comp = applyAutoCompression(gray, rows, cols);
               state.lastDegraded = comp.degraded;
               state.lastAnchors = comp.anchors;
+              state.originalImage = img;
               els.dropzoneReceiver.classList.add("upload-success");
               els.receiverUploadTitle.textContent = `✓ Diagram "${file.name}" Prepared`;
               els.receiverUploadDesc.textContent = `15% edge anchors extracted. Ready to reconstruct offline.`;
               setupReceiverCanvas();
             } else {
-              loadAndCompressMatrix(gray, rows, cols, title, off);
+              loadAndCompressMatrix(gray, rows, cols, title, off, img);
             }
           };
           img.src = reader.result;
