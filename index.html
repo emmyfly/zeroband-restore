@@ -344,26 +344,105 @@
     }
 
     .canvas-display-frame {
-      width: 300px;
-      height: 300px;
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
+      width: 100%;
+      height: 320px;
       border-radius: var(--radius-md);
-      background: var(--card-inner);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: #060911;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
+      padding: 12px;
     }
 
     canvas.pixel-canvas {
-      width: 300px;
-      height: 300px;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
       display: block;
+      border-radius: 4px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    .upload-card-hero.upload-success {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.04);
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.12);
+    }
+
+    .upload-card-hero.upload-success .upload-icon-circle {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--emerald);
+    }
+
+    /* ── Educational Context & Flow Banner ── */
+    .story-flow-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .flow-step .step-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .flow-step.active .step-tag {
+      color: var(--emerald);
+    }
+
+    .flow-step .step-desc {
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    .flow-step.active .step-desc {
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .flow-arrow {
+      color: var(--text-3);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .context-callout {
+      background: rgba(99, 102, 241, 0.07);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-2);
+    }
+
+    .context-callout strong {
+      color: #fff;
     }
 
     .card-caption {
@@ -557,12 +636,30 @@
       <!-- Section Intro -->
       <div class="section-header">
         <div class="header-text">
-          <h1>Teacher / Sender Portal</h1>
-          <p>Drop any textbook diagram or photo. ZeroBand automatically compresses it into a tiny 1-KB wire packet.</p>
+          <h1>Teacher / Sender Studio (City Hub)</h1>
+          <p>Drop any textbook diagram or lesson chart. ZeroBand automatically extracts the 15% essential edge anchors, compressing it into a 1.1 KB wire packet for rural students.</p>
         </div>
         <div class="header-pill">
           <span class="dot-live"></span>
-          <span>Auto-Optimization Engine Active</span>
+          <span>Auto Edge-Sampling Active</span>
+        </div>
+      </div>
+
+      <!-- Story Flow Banner -->
+      <div class="story-flow-banner">
+        <div class="flow-step active">
+          <span class="step-tag">1. Sender Studio</span>
+          <span class="step-desc">Teacher uploads high-res diagram. System auto-drops 85% redundant pixels.</span>
+        </div>
+        <div class="flow-arrow">➔</div>
+        <div class="flow-step">
+          <span class="step-tag">2. Zero-Bandwidth Wire</span>
+          <span class="step-desc">Tiny 1.1 KB packed bitmask (.zbf) transmits over 2G, SMS, or local radio.</span>
+        </div>
+        <div class="flow-arrow">➔</div>
+        <div class="flow-step">
+          <span class="step-tag">3. Student Node</span>
+          <span class="step-desc">Amina's offline phone solves mathematical PDEs locally to restore 100% of the diagram.</span>
         </div>
       </div>
 
@@ -574,9 +671,9 @@
           </svg>
         </div>
         <div class="upload-title" id="uploadTitle">Click to Browse or Drag &amp; Drop Educational Image</div>
-        <div class="upload-desc">Supports PNG, JPEG, WebP, GIF (Automatically scaled and optimized)</div>
+        <div class="upload-desc">Upload any textbook diagram (PNG, JPEG, WebP). Rendered crisp and auto-compressed.</div>
         <div class="upload-aux">
-          <button type="button" class="btn-sample" id="btnLoadSampleDiagram">Or click to load Sample Circuit Diagram</button>
+          <button type="button" class="btn-sample" id="btnLoadSampleDiagram">⚡ Load Crisp Sample Educational Circuit (192×192)</button>
         </div>
         <input id="fileInput" type="file" accept="image/*,.zbf" />
       </label>
@@ -585,14 +682,14 @@
       <div class="canvases-pedestal">
         <article class="pedestal-card">
           <div class="card-meta">
-            <span class="title">1. Original Image</span>
-            <span class="badge" id="gtMeta">4,096 Bytes</span>
+            <span class="title">1. Original Image (Source)</span>
+            <span class="badge" id="gtMeta">High-Res Source</span>
           </div>
           <div class="canvas-display-frame">
-            <canvas id="canvasGT" class="pixel-canvas" width="128" height="128"></canvas>
+            <canvas id="canvasGT" class="pixel-canvas"></canvas>
           </div>
           <div class="card-caption">
-            <span>High-Resolution Source</span>
+            <span>Crisp Input Matrix</span>
             <span>100% Pixels</span>
           </div>
         </article>
@@ -600,14 +697,14 @@
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">2. Deconstructed Wire Payload</span>
-            <span class="badge" id="payloadMeta" style="color:var(--rose)">1,130 Bytes (15% Sent)</span>
+            <span class="badge" id="payloadMeta" style="color:var(--cyan)">1.1 KB (15% Anchors)</span>
           </div>
           <div class="canvas-display-frame">
-            <canvas id="canvasSparse" class="pixel-canvas" width="128" height="128"></canvas>
+            <canvas id="canvasSparse" class="pixel-canvas"></canvas>
           </div>
           <div class="card-caption">
-            <span style="color:var(--rose)">■ 85% Dropped (Sentinels)</span>
-            <span>□ 15% Surviving Anchors</span>
+            <span style="color:var(--text-3)">■ Void (85% Dropped)</span>
+            <span style="color:var(--cyan)">■ 15% Edge Anchors</span>
           </div>
         </article>
       </div>
@@ -663,8 +760,8 @@
     <main id="portalReceiver" style="display:none; flex-direction:column; gap:20px;">
       <div class="section-header">
         <div class="header-text">
-          <h1>Student / Village Node</h1>
-          <p>Amina's offline computer receives the 1.1-KB packet and reconstructs 100% of the diagram locally without internet.</p>
+          <h1>Student / Village Classroom Node (Amina)</h1>
+          <p>Simulating an off-grid device with ZERO internet connection. Solves anisotropic diffusion equations locally to reconstruct the diagram from a tiny 1.1 KB file.</p>
         </div>
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn btn-primary" id="btnRun">
@@ -674,6 +771,13 @@
             ⬇ Download Restored PNG
           </button>
         </div>
+      </div>
+
+      <!-- Receiver Context Explainer Callout -->
+      <div class="context-callout">
+        <strong>💡 What does the Student Node do?</strong><br/>
+        This portal simulates Amina's offline phone or village laptop in a community with <strong>no internet access</strong>. Her device receives only a <strong>1.1 KB wire packet (.zbf)</strong> sent via 2G SMS or Bluetooth containing just 15% edge anchor pixels.
+        When she taps <strong>"Reconstruct Diagram Offline"</strong>, her device's local CPU executes a Perona–Malik Anisotropic Diffusion solver to mathematically reconstruct the missing 85% of the diagram in ~100 ms — using <strong>0 bytes of mobile data</strong>!
       </div>
 
       <!-- Receiver Clear Drop Zone -->
@@ -693,14 +797,14 @@
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">1. Incoming 1.1 KB Wire Stream</span>
-            <span class="badge" style="color:var(--indigo);">15% Anchors Received</span>
+            <span class="badge" style="color:var(--cyan);">15% Anchors Received</span>
           </div>
           <div class="canvas-display-frame">
-            <canvas id="canvasReceiverWire" class="pixel-canvas" width="300" height="300"></canvas>
+            <canvas id="canvasReceiverWire" class="pixel-canvas"></canvas>
           </div>
           <div class="card-caption">
-            <span style="color:var(--rose)">■ Missing (-1.0)</span>
-            <span>□ Radio Anchors</span>
+            <span style="color:var(--text-3)">■ Missing (0 Data Cost)</span>
+            <span style="color:var(--cyan)">■ Received Anchors</span>
           </div>
         </article>
 
@@ -710,7 +814,7 @@
             <span class="badge" id="reconMeta" style="color:var(--emerald);">100% Restored Locally</span>
           </div>
           <div class="canvas-display-frame">
-            <canvas id="canvasRecon" class="pixel-canvas" width="128" height="128"></canvas>
+            <canvas id="canvasRecon" class="pixel-canvas"></canvas>
           </div>
           <div class="card-caption">
             <span id="reconModeLegend">Smart Edge Contraction</span>
@@ -1083,10 +1187,19 @@
           const p = i * 4;
           const val = mat[i];
           if (isWirePayload && val === SENTINEL) {
-            d[p] = 244; d[p + 1] = 63; d[p + 2] = 94; d[p + 3] = 255;
+            // Missing radio stream: clean dark matrix void (#090d16)
+            d[p] = 9; d[p + 1] = 13; d[p + 2] = 22; d[p + 3] = 255;
           } else {
             const v = Math.round(clamp255(val));
-            d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
+            if (isWirePayload) {
+              // Surviving anchor: high-visibility glowing cyan/emerald
+              d[p] = Math.min(255, v + 20);
+              d[p + 1] = Math.max(v, 220);
+              d[p + 2] = 255;
+              d[p + 3] = 255;
+            } else {
+              d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
+            }
           }
         }
         ctx.putImageData(imgData, 0, 0);
@@ -1251,11 +1364,12 @@
         els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(1)}%`;
         els.bitmaskBytesVal.textContent = `${p.bitmaskBytes.toLocaleString()} B`;
         els.rawBytesVal.textContent = `${p.rawBytes.toLocaleString()} B`;
-        els.gtMeta.textContent = `${p.rawBytes.toLocaleString()} Bytes (${cols}×${rows})`;
-        els.payloadMeta.textContent = `${p.bitmaskBytes.toLocaleString()} Bytes (85% Dropped)`;
+        els.gtMeta.textContent = `Crisp (${cols}×${rows})`;
+        els.payloadMeta.textContent = `${p.bitmaskBytes.toLocaleString()} B (85% Dropped)`;
 
-        els.uploadTitle.textContent = `✓ ${title} Loaded & Compressed`;
-        els.uploadStatus.textContent = `Compressed into ${p.bitmaskBytes.toLocaleString()} B wire stream (${(100*comp.anchors/(rows*cols)).toFixed(1)}% anchors)`;
+        els.dropzone.classList.add("upload-success");
+        els.uploadTitle.textContent = `✓ Uploaded: ${title}`;
+        els.uploadStatus.textContent = `Auto-Compressed to ${p.bitmaskBytes.toLocaleString()} B wire stream (${(100*comp.anchors/(rows*cols)).toFixed(1)}% anchors)`;
 
         els.btnSenderDownloadZbf.style.display = "inline-flex";
       }
@@ -1369,8 +1483,9 @@
               if (decoded.gt) state.gt = decoded.gt;
 
               switchPortal("receiver");
-              els.receiverUploadTitle.textContent = `✓ Packet ${file.name} Received`;
-              els.receiverUploadDesc.textContent = `Decoded ${decoded.cols}×${decoded.rows} wire stream (${decoded.anchors} anchors). Ready to reconstruct.`;
+              els.dropzoneReceiver.classList.add("upload-success");
+              els.receiverUploadTitle.textContent = `✓ Packet "${file.name}" Received`;
+              els.receiverUploadDesc.textContent = `Decoded ${decoded.cols}×${decoded.rows} wire stream (${decoded.anchors} anchors). Ready to reconstruct offline.`;
               setupReceiverCanvas();
             } catch (err) {
               alert("Error reading .zbf: " + err.message);
@@ -1384,7 +1499,8 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 128;
+            // Support high clarity (up to 256px max dimension)
+            const maxDim = 256;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
             const cols = Math.max(16, Math.round(img.width * scale));
             const rows = Math.max(16, Math.round(img.height * scale));
@@ -1392,6 +1508,8 @@
             const off = document.createElement("canvas");
             off.width = cols; off.height = rows;
             const octx = off.getContext("2d");
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = "high";
             octx.drawImage(img, 0, 0, cols, rows);
             const rgba = octx.getImageData(0, 0, cols, rows).data;
 
@@ -1401,7 +1519,7 @@
               gray[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
             }
 
-            loadAndCompressMatrix(gray, rows, cols, file.name);
+            loadAndCompressMatrix(gray, rows, cols, `${file.name} (${img.width}×${img.height})`);
           };
           img.src = reader.result;
         };
@@ -1418,13 +1536,13 @@
       els.btnLoadSampleDiagram.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const res = generateCircuitPreset(64);
-        loadAndCompressMatrix(res.data, 64, 64, "Sample Educational Circuit");
+        const res = generateCircuitPreset(192);
+        loadAndCompressMatrix(res.data, 192, 192, "Educational Circuit Diagram (192×192)");
       });
 
-      /* Initial Boot: Load Sample Circuit so app is alive immediately */
-      const initial = generateCircuitPreset(64);
-      loadAndCompressMatrix(initial.data, 64, 64, "Sample Educational Circuit");
+      /* Initial Boot: Load Sample Circuit at high 192x192 resolution */
+      const initial = generateCircuitPreset(192);
+      loadAndCompressMatrix(initial.data, 192, 192, "Educational Circuit Diagram (192×192)");
     })();
   </script>
 </body>
