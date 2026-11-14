@@ -3,52 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroBand-Restore | Fixed-Point Reconstruction Workbench</title>
+  <title>ZeroBand-Restore | Minimalist Fixed-Point Reconstruction</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #090a0f;
-      --bg-card: rgba(15, 18, 25, 0.85);
-      --bg-card-subtle: rgba(20, 24, 34, 0.6);
-      --bg-elevated: #141722;
-      --bg-inset: #0c0e14;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-elev: rgba(255, 255, 255, 0.06);
       --border: rgba(255, 255, 255, 0.08);
-      --border-hover: rgba(255, 255, 255, 0.16);
-      --border-focus: #6366f1;
+      --border-hover: rgba(255, 255, 255, 0.18);
       
       --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --muted: #94a3b8;
+      --dim: #475569;
       
-      --indigo: #6366f1;
-      --indigo-glow: rgba(99, 102, 241, 0.25);
-      --indigo-subtle: rgba(99, 102, 241, 0.12);
-      
-      --cyan: #38bdf8;
-      --cyan-subtle: rgba(56, 189, 248, 0.12);
-      
+      --accent: #6366f1;
+      --accent-glow: rgba(99, 102, 241, 0.35);
       --emerald: #10b981;
-      --emerald-subtle: rgba(16, 185, 129, 0.12);
-      
-      --amber: #f59e0b;
-      --amber-subtle: rgba(245, 158, 11, 0.12);
-      
+      --cyan: #38bdf8;
       --rose: #f43f5e;
-      --rose-subtle: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
       
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
       
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --radius-full: 9999px;
-      
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-      --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.5);
-      --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
+      --radius: 12px;
+      --radius-sm: 8px;
     }
 
     * {
@@ -57,596 +39,301 @@
       padding: 0;
     }
 
-    html, body {
+    body {
       background-color: var(--bg);
       background-image: 
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
-        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(16, 185, 129, 0.06), transparent),
-        radial-gradient(ellipse 50% 30% at 10% 25%, rgba(56, 189, 248, 0.05), transparent);
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(99, 102, 241, 0.12), transparent),
+        radial-gradient(ellipse 40% 30% at 90% 90%, rgba(16, 185, 129, 0.04), transparent);
       background-attachment: fixed;
       color: var(--text);
       font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.4;
       min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 20px 48px;
-    }
-
-    /* ── Header ── */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 24px;
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md);
-      margin-bottom: 20px;
-    }
-
-    .header-main {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .track-badge {
-      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      background: var(--cyan-subtle);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 3px 10px;
-      border-radius: var(--radius-full);
-      width: fit-content;
+      padding: 20px 16px 40px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-      animation: pulse 2s infinite;
+    .app-container {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.85); }
+    /* ── 1. Minimal Header Bar ── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
     }
 
-    h1 {
-      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: #fff;
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      max-width: 680px;
-    }
-
-    .header-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .chip {
-      padding: 6px 12px;
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .chip strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* ── Controls Section ── */
-    .controls {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 2.2fr 2.5fr 2.5fr 2fr;
-      gap: 16px;
-      align-items: end;
-    }
-
-    @media (max-width: 980px) {
-      .controls-grid { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 640px) {
-      .controls-grid { grid-template-columns: 1fr; }
-    }
-
-    .ctrl-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .ctrl-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
-    }
-
-    .ctrl-header .val {
-      font-family: var(--mono);
-      color: var(--indigo);
-      font-weight: 600;
-      text-transform: none;
-    }
-
-    /* Form Controls */
-    select {
-      width: 100%;
-      height: 40px;
-      background: var(--bg-elevated);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 0 12px;
-      font-family: var(--sans);
-      font-size: 13px;
-      outline: none;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 12px center;
-    }
-
-    select:hover {
-      border-color: var(--border-hover);
-      background-color: rgba(255, 255, 255, 0.05);
-    }
-
-    select:focus {
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px var(--indigo-glow);
-    }
-
-    /* Segmented pill buttons */
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-inset);
-      padding: 3px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      height: 40px;
-    }
-
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 500;
+    .brand-logo {
+      width: 28px;
+      height: 28px;
       border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 12px var(--accent-glow);
     }
 
-    .seg-btn:hover {
-      color: var(--text);
+    .brand-logo svg {
+      width: 16px;
+      height: 16px;
+      fill: #fff;
     }
 
-    .seg-btn.active {
-      background: var(--indigo);
+    .brand-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: #fff;
-      font-weight: 600;
-      box-shadow: 0 2px 8px var(--indigo-glow);
     }
 
-    /* Slider */
-    .slider-wrap {
-      height: 40px;
+    .brand-tag {
+      font-size: 10.5px;
+      font-family: var(--mono);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .topbar-actions {
       display: flex;
       align-items: center;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      height: 6px;
-      -webkit-appearance: none;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-full);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2px solid var(--indigo);
-      box-shadow: 0 0 10px var(--indigo-glow);
-      cursor: pointer;
-      transition: transform 0.1s ease;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-    }
-
-    /* Action Buttons */
-    .actions-row {
-      display: flex;
       gap: 8px;
-      height: 40px;
     }
 
     .btn {
-      height: 40px;
-      border-radius: var(--radius-md);
-      font-family: var(--sans);
-      font-size: 13px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
       font-weight: 600;
+      font-family: var(--sans);
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 0 16px;
-      cursor: pointer;
-      outline: none;
+      gap: 6px;
       transition: all 0.15s ease;
-      border: 1px solid transparent;
       user-select: none;
-      flex: 1;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      background: var(--accent);
       color: #fff;
-      box-shadow: 0 2px 10px var(--indigo-glow);
+      box-shadow: 0 2px 10px var(--accent-glow);
     }
 
     .btn-primary:hover {
-      filter: brightness(1.1);
+      background: #4f46e5;
       transform: translateY(-1px);
-      box-shadow: 0 4px 16px var(--indigo-glow);
     }
 
-    .btn-primary:active {
-      transform: translateY(0);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text);
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.06);
+    .btn-ghost:hover {
+      background: var(--surface-elev);
+      color: var(--text);
       border-color: var(--border-hover);
-      color: #fff;
     }
 
-    .btn-secondary.active {
-      background: var(--amber-subtle);
-      border-color: rgba(245, 158, 11, 0.5);
+    .btn-ghost.active {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--amber);
       color: var(--amber);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
     }
 
-    /* Dropzone */
-    .dropzone {
+    /* ── 2. Unified Toolbar (Compact Controls) ── */
+    .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(16px);
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 11px 16px;
-      border: 1px dashed rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.015);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-size: 12.5px;
-      color: var(--text-muted);
     }
 
-    .dropzone:hover, .dropzone.dragover {
-      border-color: var(--indigo);
-      background: var(--indigo-subtle);
-      color: var(--text);
-    }
-
-    .dropzone-label {
+    .control-item {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .dropzone-label code {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.08);
-      padding: 2px 6px;
-      border-radius: var(--radius-sm);
-    }
-
-    .dropzone input[type="file"] { display: none; }
-
-    .upload-status {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--emerald);
-      font-weight: 500;
-    }
-
-    /* ── Telemetry KPI Grid ── */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    @media (max-width: 900px) {
-      .telemetry-grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .control-label {
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      color: var(--dim);
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: var(--radius-full);
-      font-family: var(--mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-    }
-
-    .badge-cyan { background: var(--cyan-subtle); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.25); }
-    .badge-green { background: var(--emerald-subtle); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.25); }
-    .badge-crimson { background: var(--rose-subtle); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.25); }
-
-    .btn-mini {
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 600;
-      font-family: var(--mono);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      transition: all 0.15s ease;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-mini:hover {
-      background: rgba(255, 255, 255, 0.08);
+    select.compact-select {
+      height: 30px;
+      background: var(--bg);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 8px;
+      font-size: 12px;
+      font-family: var(--sans);
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.compact-select:hover {
       border-color: var(--border-hover);
     }
 
-    .big-stat {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
+    /* Minimalist Pill Switcher */
+    .pill-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
     }
 
-    .big-stat .num {
-      font-family: var(--mono);
-      font-size: 2.1rem;
-      font-weight: 700;
-      color: #fff;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
-    }
-
-    .big-stat .unit {
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .sub-metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
-      font-size: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
-    }
-
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .kv .k {
-      color: var(--text-dim);
-      font-size: 11.5px;
-    }
-
-    .kv .v {
-      font-family: var(--mono);
-      color: var(--text);
+    .pill-btn {
+      height: 24px;
+      padding: 0 10px;
+      font-size: 11px;
       font-weight: 500;
-      font-size: 11.5px;
-      font-variant-numeric: tabular-nums;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
     }
 
-    /* Progress Bar */
-    .prog-wrap {
-      width: 100%;
-      height: 6px;
-      border-radius: var(--radius-full);
-      background: rgba(255, 255, 255, 0.06);
-      overflow: hidden;
-      margin: 2px 0;
+    .pill-btn:hover {
+      color: var(--text);
     }
 
-    .prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--indigo), var(--emerald));
-      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
-      transition: width 0.08s ease-out;
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
     }
 
-    /* ── 3-Canvas Visual Workbench ── */
-    .canvases-grid {
+    /* Minimal Range Slider */
+    .slider-compact {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-compact input[type="range"] {
+      width: 80px;
+      height: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .val-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+      min-width: 28px;
+    }
+
+    /* ── 3. Visual Workbench (The 3 Canvases) ── */
+    .workbench {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    @media (max-width: 900px) {
-      .canvases-grid { grid-template-columns: 1fr; }
-    }
-
-    .canvas-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       gap: 14px;
     }
 
-    .canvas-title {
+    @media (max-width: 820px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s ease;
+    }
+
+    .canvas-panel:hover {
+      border-color: var(--border-hover);
+    }
+
+    .panel-header {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text);
     }
 
-    .canvas-sub {
+    .panel-header .tag {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10px;
+      color: var(--muted);
       font-weight: 400;
-      color: var(--text-dim);
     }
 
-    .canvas-frame {
+    .canvas-box {
       width: 256px;
       height: 256px;
       max-width: 100%;
+      aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #050608;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: var(--radius-md);
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
       overflow: hidden;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
-      position: relative;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
     }
 
     canvas.pixel-view {
@@ -657,362 +344,399 @@
       display: block;
     }
 
-    .canvas-legend {
+    .panel-footer {
       width: 100%;
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
       font-family: var(--mono);
-      color: var(--text-dim);
+      font-size: 10.5px;
+      color: var(--dim);
       padding-top: 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    .swatch {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      vertical-align: middle;
-      margin-right: 5px;
+    /* ── 4. Floating Minimal Metric Strip ── */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    /* ── Collapsible Math Documentation Card ── */
-    details.math-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+    @media (max-width: 720px) {
+      .metric-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    details.math-card summary {
-      cursor: pointer;
-      font-size: 13px;
+    .metric-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-title {
+      font-size: 10.5px;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+    }
+
+    .metric-value-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-main-val {
+      font-family: var(--mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub-val {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .metric-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-cyan { background: rgba(56, 189, 248, 0.1); color: var(--cyan); border-color: rgba(56, 189, 248, 0.25); }
+    .pill-green { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border-color: rgba(16, 185, 129, 0.25); }
+    .pill-crimson { background: rgba(244, 63, 94, 0.1); color: var(--rose); border-color: rgba(244, 63, 94, 0.25); }
+
+    /* Progress Bar */
+    .live-progress {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .live-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      transition: width 0.08s linear;
+    }
+
+    /* ── 5. Compact Utility Bar (Upload & Actions) ── */
+    .utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .utility-bar:hover, .utility-bar.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.04);
       color: var(--text);
+    }
+
+    .utility-bar input[type="file"] { display: none; }
+
+    /* ── 6. Minimalist Expandable Details ── */
+    details.details-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    details.details-drawer summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
       list-style: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      user-select: none;
     }
 
-    details.math-card summary::-webkit-details-marker { display: none; }
+    details.details-drawer summary::-webkit-details-marker { display: none; }
+    details.details-drawer summary:hover { color: var(--text); }
 
-    details.math-card summary::after {
-      content: "View Derivation ▾";
+    details.details-drawer summary::after {
+      content: "Inspect Specs ▾";
       font-family: var(--mono);
-      font-size: 11px;
-      color: var(--indigo);
-      font-weight: 500;
-      background: var(--indigo-subtle);
-      padding: 3px 8px;
-      border-radius: var(--radius-sm);
+      font-size: 10px;
+      color: var(--dim);
     }
 
-    details.math-card[open] summary::after {
-      content: "Collapse ▴";
-      color: var(--text-dim);
-      background: rgba(255, 255, 255, 0.04);
+    details.details-drawer[open] summary::after {
+      content: "Hide Specs ▴";
     }
 
-    .math-body {
-      margin-top: 16px;
-      padding-top: 16px;
+    .details-grid {
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    @media (max-width: 840px) {
-      .math-body { grid-template-columns: 1fr; }
-    }
-
-    .math-box {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-    }
-
-    .math-box h3 {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #fff;
-      margin-bottom: 8px;
-    }
-
-    .eq {
-      font-family: var(--mono);
+      gap: 12px;
       font-size: 11.5px;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.07);
-      border-left: 2px solid var(--emerald);
-      padding: 7px 10px;
-      margin: 10px 0;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      overflow-x: auto;
-      white-space: pre-wrap;
+      color: var(--muted);
     }
 
-    pre.cli-block {
-      margin: 10px 0 0;
+    @media (max-width: 720px) {
+      .details-grid { grid-template-columns: 1fr; }
+    }
+
+    .spec-box {
+      background: rgba(0, 0, 0, 0.3);
       padding: 10px 12px;
-      background: #050608;
-      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spec-row .v {
       font-family: var(--mono);
-      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    pre.code-line {
+      font-family: var(--mono);
+      font-size: 10.5px;
       color: var(--cyan);
+      background: #000;
+      padding: 6px 8px;
+      border-radius: 4px;
       overflow-x: auto;
+      margin-top: 4px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- Header -->
-    <header class="header">
-      <div class="header-main">
-        <div class="track-badge">
-          <span class="pulse-dot"></span>
-          Wale Lab NextGen AI · Track 1: Zero-Bandwidth &amp; Localized Learning
+  <div class="app-container">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         </div>
-        <h1>ZeroBand-Restore Workbench</h1>
-        <p class="subtitle">
-          Pure client-side edge reconstruction: Two-Pass IDW basin seeding &amp; Perona–Malik Anisotropic Gauss–Seidel fixed-point solver.
-        </p>
+        <span class="brand-text">ZeroBand-Restore</span>
+        <span class="brand-tag">Track 1 · Fixed-Point Contraction</span>
       </div>
-      <div class="header-chips">
-        <span class="chip">Solver: <strong>TypedArray C-Port</strong></span>
-        <span class="chip">K = <strong>25.0</strong> · ω = <strong>1.25</strong></span>
-        <span class="chip">Tol = <strong>1e-3</strong></span>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btnRun">
+          <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+          Animate
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnInstant" title="Run full loop synchronously">
+          ⚡ Instant
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnExportPng" title="Export 3-panel PNG comparison">
+          ⬇ PNG
+        </button>
+        <button type="button" class="btn btn-ghost" id="btnExportZbf" title="Export packed 1-bit wire packet">
+          ⬇ .zbf
+        </button>
       </div>
     </header>
 
-    <!-- Controls Section -->
-    <section class="controls" aria-label="Simulation Controls">
-      <div class="controls-grid">
-        <!-- Preset Matrix -->
-        <div class="ctrl-col">
-          <div class="ctrl-header">
-            <label for="presetSelect">Input Matrix / Preset</label>
-            <span class="val" id="dimsReadout">128×128</span>
-          </div>
-          <select id="presetSelect">
-            <option value="diagram128" selected>Diagram (128×128)</option>
-            <option value="diagram64">Diagram (64×64)</option>
-            <option value="circuit64">Circuit (64×64)</option>
-            <option value="geometry64">Geometry (64×64)</option>
-            <option value="custom" id="customOption" disabled>Custom Uploaded Image</option>
+    <!-- Compact Toolbar -->
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <!-- Preset -->
+        <div class="control-item">
+          <span class="control-label">Input</span>
+          <select id="presetSelect" class="compact-select">
+            <option value="diagram128" selected>Diagram 128</option>
+            <option value="diagram64">Diagram 64</option>
+            <option value="circuit64">Circuit 64</option>
+            <option value="geometry64">Geometry 64</option>
+            <option value="custom" id="customOption" disabled>Custom File</option>
           </select>
+          <span class="val-badge" id="dimsReadout">128×128</span>
         </div>
 
-        <!-- Sampling Mode -->
-        <div class="ctrl-col">
-          <div class="ctrl-header">
-            <span>Sampling Strategy</span>
-            <span class="val" id="seedReadout">seed 42</span>
+        <!-- Strategy -->
+        <div class="control-item">
+          <span class="control-label">Mode</span>
+          <div class="pill-group">
+            <button type="button" class="pill-btn active" id="btnModeSmart" data-mode="smart">Smart Edge</button>
+            <button type="button" class="pill-btn" id="btnModeUniform" data-mode="uniform">Uniform</button>
           </div>
-          <div class="segmented" role="group" aria-label="Sampling Mode">
-            <button type="button" class="seg-btn active" id="btnModeSmart" data-mode="smart">
-              Smart Edge-Aware
-            </button>
-            <button type="button" class="seg-btn" id="btnModeUniform" data-mode="uniform">
-              Uniform Random
-            </button>
-          </div>
-        </div>
-
-        <!-- Dropout Slider -->
-        <div class="ctrl-col">
-          <div class="ctrl-header">
-            <label for="dropSlider">Pixel Dropout Rate</label>
-            <span class="val" id="dropVal">85%</span>
-          </div>
-          <div class="slider-wrap">
-            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="ctrl-col">
-          <div class="ctrl-header">
-            <span>Execution Mode</span>
-          </div>
-          <div class="actions-row">
-            <button type="button" class="btn btn-primary" id="btnRun">▶ Animate</button>
-            <button type="button" class="btn btn-secondary" id="btnInstant" title="Run full SOR loop synchronously">
-              ⚡ Instant
-            </button>
-          </div>
+          <span style="display:none;" id="seedReadout">seed 42</span>
         </div>
       </div>
 
-      <!-- File Upload & Drag-and-Drop Dropzone -->
-      <label class="dropzone" id="dropzone" for="fileInput">
-        <div class="dropzone-label">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
-          <span>
-            <strong>Drop custom image or <code>.zbf</code> wire packet:</strong>
-            PNG, JPEG, WebP, GIF (auto-grayscale) or binary <code>.zbf</code> stream
-          </span>
-        </div>
-        <span class="upload-status" id="uploadStatus">Ready</span>
-        <input id="fileInput" type="file" accept="image/*,.zbf" />
-      </label>
-    </section>
-
-    <!-- Telemetry Cards -->
-    <section class="telemetry-grid" aria-label="Telemetry Metrics">
-      <!-- Card 1: Wire Protocol -->
-      <article class="card">
-        <div class="card-head">
-          <span>Packed 1-Bit Wire Savings</span>
-          <div style="display:inline-flex;align-items:center;gap:6px;">
-            <button type="button" class="btn-mini" id="btnExportZbf" title="Download packed 1-bit bitmask binary wire packet (.zbf)">⬇ .zbf</button>
-            <span class="badge badge-cyan" id="bwBadge">72.5% SAVED</span>
+      <div class="toolbar-right">
+        <!-- Dropout slider -->
+        <div class="control-item">
+          <span class="control-label">Dropout</span>
+          <div class="slider-compact">
+            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
+            <span class="val-badge" id="dropVal">85%</span>
           </div>
         </div>
-        <div class="big-stat">
-          <span class="num" id="bitmaskSavedPct">—</span>
-          <span class="unit">wire payload eliminated</span>
-        </div>
-        <div class="sub-metrics">
-          <div class="kv"><span class="k">Raw Matrix</span><span class="v" id="rawBytesVal">—</span></div>
-          <div class="kv"><span class="k">Bitmask Stream</span><span class="v" id="bitmaskBytesVal">—</span></div>
-          <div class="kv"><span class="k">4B + Mask + Val</span><span class="v" id="bitmaskBreakdown">—</span></div>
-          <div class="kv"><span class="k">Coord Tuple</span><span class="v" id="tupleBytesVal">—</span></div>
-        </div>
-      </article>
-
-      <!-- Card 2: Quality & Delta -->
-      <article class="card">
-        <div class="card-head">
-          <span>Reconstruction Quality</span>
-          <span class="badge badge-green" id="deltaBadge">SMART Δ —</span>
-        </div>
-        <div class="big-stat">
-          <span class="num" id="psnrVal">—</span>
-          <span class="unit">dB PSNR · SSIM <strong id="ssimInline">—</strong></span>
-        </div>
-        <div class="sub-metrics">
-          <div class="kv"><span class="k">RMSE / MAE</span><span class="v" id="rmseMaeVal">—</span></div>
-          <div class="kv"><span class="k">Global SSIM</span><span class="v" id="ssimVal">—</span></div>
-          <div class="kv"><span class="k">Smart vs Uniform Δ</span><span class="v" id="deltaPsnrVal">—</span></div>
-          <div class="kv"><span class="k">SSIM Gain Δ</span><span class="v" id="deltaSsimVal">—</span></div>
-        </div>
-      </article>
-
-      <!-- Card 3: Fixed-Point Convergence -->
-      <article class="card">
-        <div class="card-head">
-          <span>Banach Fixed-Point Telemetry</span>
-          <span class="badge badge-crimson" id="solverStateBadge">IDLE</span>
-        </div>
-        <div class="big-stat">
-          <span class="num" id="iterVal">0</span>
-          <span class="unit">sweeps · <strong id="runtimeVal">0.00 ms</strong></span>
-        </div>
-        <div class="prog-wrap" aria-label="Log-scale convergence progress">
-          <div class="prog-fill" id="progBar"></div>
-        </div>
-        <div class="sub-metrics">
-          <div class="kv"><span class="k">‖X⁽ᵏ⁺¹⁾ − X⁽ᵏ⁾‖∞</span><span class="v" id="infNormVal">—</span></div>
-          <div class="kv"><span class="k">Target Tolerance</span><span class="v">1.00e-03</span></div>
-        </div>
-      </article>
+      </div>
     </section>
 
-    <!-- 3-Canvas Visual Workbench -->
-    <section class="canvases-grid" aria-label="Visual Matrix Workbench">
-      <article class="canvas-card">
-        <div class="canvas-title">
-          <span>1. Ground Truth Matrix</span>
-          <span class="canvas-sub" id="gtMeta">Original Input</span>
+    <!-- Visual Matrix Workbench (The 3 Canvases) -->
+    <main class="workbench">
+      <!-- 1. Original -->
+      <article class="canvas-panel">
+        <div class="panel-header">
+          <span>1. Ground Truth</span>
+          <span class="tag" id="gtMeta">Original Input</span>
         </div>
-        <div class="canvas-frame">
+        <div class="canvas-box">
           <canvas id="canvasGT" class="pixel-view" width="128" height="128"></canvas>
         </div>
-        <div class="canvas-legend">
-          <span><span class="swatch" style="background:#282828"></span>0 (Dark)</span>
-          <span><span class="swatch" style="background:#9a9a9a"></span>128 (Mid)</span>
-          <span><span class="swatch" style="background:#ffffff"></span>255 (Peak)</span>
+        <div class="panel-footer">
+          <span>Source Diagram</span>
+          <span>100% Pixels</span>
         </div>
       </article>
 
-      <article class="canvas-card">
-        <div class="canvas-title">
-          <span>2. Zero-Bandwidth Wire Payload</span>
-          <span class="canvas-sub" id="payloadMeta">15% Anchors Transmitted</span>
+      <!-- 2. Wire Payload -->
+      <article class="canvas-panel">
+        <div class="panel-header">
+          <span>2. Wire Payload</span>
+          <span class="tag" id="payloadMeta">15% Retained</span>
         </div>
-        <div class="canvas-frame">
+        <div class="canvas-box">
           <canvas id="canvasSparse" class="pixel-view" width="128" height="128"></canvas>
         </div>
-        <div class="canvas-legend">
-          <span><span class="swatch" style="background:#f43f5e"></span>Dropped Sentinel (-1.0)</span>
-          <span><span class="swatch" style="background:#d9d9d9"></span>Known Anchor</span>
+        <div class="panel-footer">
+          <span style="color:#f43f5e">■ Dropped (-1.0)</span>
+          <span>□ Anchor</span>
         </div>
       </article>
 
-      <article class="canvas-card">
-        <div class="canvas-title">
-          <span>3. Banach Fixed-Point Reconstruction</span>
-          <div style="display:inline-flex;align-items:center;gap:6px;">
-            <span class="canvas-sub" id="reconMeta">Live Anisotropic SOR</span>
-            <button type="button" class="btn-mini" id="btnExportPng" title="Download 3-panel comparison PNG">⬇ PNG</button>
-          </div>
+      <!-- 3. Reconstructed -->
+      <article class="canvas-panel">
+        <div class="panel-header">
+          <span>3. Reconstructed</span>
+          <span class="tag" id="reconMeta">Live SOR</span>
         </div>
-        <div class="canvas-frame">
+        <div class="canvas-box">
           <canvas id="canvasRecon" class="pixel-view" width="128" height="128"></canvas>
         </div>
-        <div class="canvas-legend">
-          <span id="reconModeLegend">Mode: Smart Edge-Aware</span>
+        <div class="panel-footer">
+          <span id="reconModeLegend">Smart Edge-Aware</span>
           <span id="reconIterLegend">Iter: 0</span>
         </div>
       </article>
+    </main>
+
+    <!-- Floating Metric Strip -->
+    <section class="metric-strip">
+      <!-- Wire Card -->
+      <div class="metric-card">
+        <div class="metric-info">
+          <span class="metric-title">Wire Payload Saved</span>
+          <div class="metric-value-wrap">
+            <span class="metric-main-val" id="bitmaskSavedPct">—</span>
+            <span class="metric-sub-val" id="bitmaskBytesVal">—</span>
+          </div>
+        </div>
+        <span class="metric-pill pill-cyan" id="bwBadge">72.5% SAVED</span>
+      </div>
+
+      <!-- Quality Card -->
+      <div class="metric-card">
+        <div class="metric-info">
+          <span class="metric-title">Quality &amp; Delta</span>
+          <div class="metric-value-wrap">
+            <span class="metric-main-val"><span id="psnrVal">—</span> <small style="font-size:12px;color:var(--muted)">dB</small></span>
+            <span class="metric-sub-val">SSIM <strong id="ssimInline" style="color:var(--text)">—</strong></span>
+          </div>
+        </div>
+        <span class="metric-pill pill-green" id="deltaBadge">SMART Δ —</span>
+      </div>
+
+      <!-- Convergence Card -->
+      <div class="metric-card">
+        <div class="metric-info" style="width: 100%;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="metric-title">Convergence</span>
+            <span class="metric-pill pill-crimson" id="solverStateBadge">IDLE</span>
+          </div>
+          <div class="metric-value-wrap" style="margin-top:2px;">
+            <span class="metric-main-val" id="iterVal">0</span>
+            <span class="metric-sub-val">iters · <span id="runtimeVal">0 ms</span></span>
+          </div>
+          <div class="live-progress">
+            <div class="live-progress-fill" id="progBar"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Collapsible Math & Bare-Metal C Engine Card -->
-    <details class="math-card">
-      <summary>First-Principles Mathematical Architecture &amp; Bare-Metal C Engine Guide</summary>
-      <div class="math-body">
-        <div class="math-box">
-          <h3>1. Two-Pass IDW Basin Initialization</h3>
-          <p>
-            Missing sentinel pixels (-1.0) are seeded inside the contraction basin using Inverse Distance Weighting across surviving anchors (coarse pass <code>hw = 12</code> followed by fine refinement <code>hw = 4</code>, <code>p = 2</code>):
-          </p>
-          <div class="eq">X⁽⁰⁾(r,c) = Σ [ I(u,v) / d² ] / Σ [ 1 / d² ],   d² = (r−u)² + (c−v)²</div>
-          
-          <h3>2. Perona–Malik Edge-Preserving Conduction</h3>
-          <p>
-            Across the 8-connected neighborhood, directional gradients <code>|∇I|d = |X(i,j) − X(n_d)|</code> modulate conduction with edge threshold <code>K = 25.0</code>:
-          </p>
-          <div class="eq">g(∇I)d = 1 / (1 + (|∇I|d / K)²)</div>
-        </div>
+    <!-- Compact Dropzone -->
+    <label class="utility-bar" id="dropzone" for="fileInput">
+      <span>📁 <strong>Drop any image or <code>.zbf</code> packet</strong> to test custom files (PNG, JPEG, WebP, GIF, ZBF)</span>
+      <span id="uploadStatus" style="font-family:var(--mono);color:var(--emerald);">Ready</span>
+      <input id="fileInput" type="file" accept="image/*,.zbf" />
+    </label>
 
-        <div class="math-box">
-          <h3>3. ℓ∞ Banach Contraction &amp; Gauss–Seidel SOR</h3>
-          <p>
-            Weights are strictly normalized per pixel (<code>w_d = g_d / Σ g_d'</code>) so <code>Σ_{d=0..7} w_d = 1</code>. With known anchors held fixed, the operator forms a strict contraction in the complete metric space (<code>‖T‖∞ &lt; 1</code>), guaranteeing geometric convergence to a unique fixed point via Gauss–Seidel SOR (<code>ω = 1.25</code>):
-          </p>
-          <div class="eq">X⁽ᵏ⁺¹⁾(i,j) = clamp[0,255]( (1 − ω)·X⁽ᵏ⁾(i,j) + ω·Σ w_d·X(n_d) )</div>
-          
-          <h3>4. Bare-Metal C99 Engine</h3>
-          <pre class="cli-block">gcc -O3 -Wall zeroband_engine.c -o zeroband -lm
-./zeroband --test --live
-./run_demo.sh --ci</pre>
+    <!-- Expandable Detailed Specs & Proofs -->
+    <details class="details-drawer">
+      <summary>First-Principles Mathematical Proofs &amp; Technical Architecture</summary>
+      <div class="details-grid">
+        <div class="spec-box">
+          <strong style="color:#fff;">Wire Protocol &amp; Metrics Breakdown</strong>
+          <div class="spec-row"><span>Raw Uncompressed Size:</span><span class="v" id="rawBytesVal">—</span></div>
+          <div class="spec-row"><span>Bitmask Header + Mask + Val:</span><span class="v" id="bitmaskBreakdown">—</span></div>
+          <div class="spec-row"><span>Coordinate Tuple Size:</span><span class="v" id="tupleBytesVal">—</span></div>
+          <div class="spec-row"><span>RMSE / MAE:</span><span class="v" id="rmseMaeVal">—</span></div>
+          <div class="spec-row"><span>Global SSIM:</span><span class="v" id="ssimVal">—</span></div>
+          <div class="spec-row"><span>Smart vs Uniform Δ PSNR:</span><span class="v" id="deltaPsnrVal">—</span></div>
+          <div class="spec-row"><span>Smart vs Uniform Δ SSIM:</span><span class="v" id="deltaSsimVal">—</span></div>
+        </div>
+        <div class="spec-box">
+          <strong style="color:#fff;">Contraction Proof &amp; C99 Engine</strong>
+          <div class="spec-row"><span>Contraction Error ‖err‖∞:</span><span class="v" id="infNormVal">—</span></div>
+          <div class="spec-row"><span>Stopping Tolerance:</span><span class="v">1.00e-03</span></div>
+          <div class="spec-row"><span>Conduction Parameter K:</span><span class="v">25.0</span></div>
+          <div class="spec-row"><span>SOR Relaxation Factor ω:</span><span class="v">1.25</span></div>
+          <pre class="code-line">gcc -O3 -Wall zeroband_engine.c -o zeroband -lm
+./zeroband --test --live</pre>
         </div>
       </div>
     </details>
@@ -1022,7 +746,7 @@
     (() => {
       "use strict";
 
-      /* ── Constants mirroring zeroband_engine.c & zeroband_cli.py ── */
+      /* ── Numerical Constants mirroring zeroband_engine.c ── */
       const SENTINEL = -1.0;
       const K_CONDUCT = 25.0;
       const SOR_OMEGA = 1.25;
@@ -1034,7 +758,7 @@
       const DR = [-1, -1, 0, 1, 1, 1, 0, -1];
       const DC = [0, 1, 1, 1, 0, -1, -1, -1];
 
-      /* ── Deterministic PRNG (Mulberry32, seeded reproducibly) ── */
+      /* ── PRNG (Mulberry32) ── */
       function makeRng(seed) {
         let a = seed >>> 0;
         return function () {
@@ -1049,7 +773,7 @@
         return v < 0 ? 0 : (v > 255 ? 255 : v);
       }
 
-      /* ── Procedural Educational Diagram Generators (exact port of zeroband_cli.py) ── */
+      /* ── Presets ── */
       function drawThickSegment(mat, rows, cols, r0, c0, r1, c1, thickness, val) {
         const dr = r1 - r0;
         const dc = c1 - c0;
@@ -1097,12 +821,8 @@
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const d = Math.hypot(r - cr, c - cc);
-            if (fillVal !== null && d < radius - halfT) {
-              mat[r * cols + c] = fillVal;
-            }
-            if (Math.abs(d - radius) <= halfT) {
-              mat[r * cols + c] = val;
-            }
+            if (fillVal !== null && d < radius - halfT) mat[r * cols + c] = fillVal;
+            if (Math.abs(d - radius) <= halfT) mat[r * cols + c] = val;
           }
         }
       }
@@ -1150,7 +870,7 @@
         return { data: mat, rows: n, cols: n };
       }
 
-      /* ── Gradient & Sampling (uniform vs. smart) ── */
+      /* ── Gradient & Sampling ── */
       function computeGradientMap(gt, rows, cols) {
         const grad = new Float32Array(rows * cols);
         for (let r = 0; r < rows; r++) {
@@ -1203,7 +923,6 @@
           return { degraded, mask, anchors };
         }
 
-        // Smart Edge-Aware Localized Sampling: 50% edge budget + 50% uniform anchors
         const budget = Math.max(1, Math.round(total * (1.0 - dropRate)));
         const edgeBudget = Math.floor(budget / 2);
         const grad = computeGradientMap(gt, rows, cols);
@@ -1217,10 +936,7 @@
         }
         scored.sort((a, b) => b.score - a.score);
 
-        const poolSize = Math.min(
-          total,
-          Math.max(edgeBudget, Math.min(nonzeroEdges, edgeBudget * 2))
-        );
+        const poolSize = Math.min(total, Math.max(edgeBudget, Math.min(nonzeroEdges, edgeBudget * 2)));
         const edgePool = new Int32Array(poolSize);
         for (let i = 0; i < poolSize; i++) edgePool[i] = scored[i].idx;
 
@@ -1253,7 +969,7 @@
         return { degraded, mask, anchors: selected };
       }
 
-      /* ── Wire Protocol Stats (Packed 1-Bit Bitmask Stream) ── */
+      /* ── Stats ── */
       function computePayloadStats(rows, cols, anchors) {
         const rawBytes = rows * cols;
         const tupleBytes = 4 + anchors * 3;
@@ -1263,17 +979,10 @@
         const bitmaskBytes = 4 + bitmapBytes + anchors;
         const bitmaskSavedPct = Math.max(0, (1 - bitmaskBytes / rawBytes) * 100);
 
-        return {
-          rawBytes,
-          tupleBytes,
-          tupleSavedPct,
-          bitmapBytes,
-          bitmaskBytes,
-          bitmaskSavedPct,
-        };
+        return { rawBytes, tupleBytes, tupleSavedPct, bitmapBytes, bitmaskBytes, bitmaskSavedPct };
       }
 
-      /* ── IDW Initialization (coarse hw=12, then fine hw=4) ── */
+      /* ── IDW Basin Init ── */
       function idwPass(m, mask, rows, cols, hw) {
         const p = 2.0;
         for (let r = 0; r < rows; r++) {
@@ -1285,8 +994,7 @@
 
             const c0 = Math.max(0, c - hw);
             const c1 = Math.min(cols - 1, c + hw);
-            let wSum = 0.0;
-            let vSum = 0.0;
+            let wSum = 0.0, vSum = 0.0;
 
             for (let u = r0; u <= r1; u++) {
               for (let v = c0; v <= c1; v++) {
@@ -1305,17 +1013,11 @@
       }
 
       function idwInit(m, mask, rows, cols) {
-        for (let k = 0; k < IDW_PASSES.length; k++) {
-          idwPass(m, mask, rows, cols, IDW_PASSES[k]);
-        }
-        // Fallback global mean for any completely isolated pixels
+        for (let k = 0; k < IDW_PASSES.length; k++) idwPass(m, mask, rows, cols, IDW_PASSES[k]);
         let anchorSum = 0.0, anchorCount = 0;
         const total = rows * cols;
         for (let i = 0; i < total; i++) {
-          if (mask[i]) {
-            anchorSum += m[i];
-            anchorCount++;
-          }
+          if (mask[i]) { anchorSum += m[i]; anchorCount++; }
         }
         const fallback = anchorCount > 0 ? anchorSum / anchorCount : 128.0;
         for (let i = 0; i < total; i++) {
@@ -1323,7 +1025,7 @@
         }
       }
 
-      /* ── Anisotropic Conduction & Gauss–Seidel SOR Sweep ── */
+      /* ── Perona-Malik SOR Sweep ── */
       function sorSweep(m, mask, rows, cols) {
         const invK2 = 1.0 / (K_CONDUCT * K_CONDUCT);
         let maxErr = 0.0;
@@ -1374,7 +1076,6 @@
         return maxErr;
       }
 
-      /* ── Sync Solver for Alternate Mode (Live Delta Baseline) ── */
       function solveSync(gt, rows, cols, dropRate, mode) {
         const comp = applyCompression(gt, rows, cols, dropRate, mode, SEED);
         const X = new Float32Array(comp.degraded);
@@ -1388,13 +1089,10 @@
         return { X, iter, infNorm, anchors: comp.anchors };
       }
 
-      /* ── Metrics Evaluation (MSE, RMSE, MAE, PSNR, Global SSIM) ── */
       function computeMetrics(gt, restored, n) {
         let sse = 0.0, sae = 0.0, sumX = 0.0, sumY = 0.0;
         for (let i = 0; i < n; i++) {
-          const x = gt[i];
-          const y = restored[i];
-          const d = y - x;
+          const x = gt[i], y = restored[i], d = y - x;
           sse += d * d;
           sae += Math.abs(d);
           sumX += x;
@@ -1409,8 +1107,7 @@
         const muY = sumY / n;
         let varX = 0.0, varY = 0.0, covXY = 0.0;
         for (let i = 0; i < n; i++) {
-          const dx = gt[i] - muX;
-          const dy = restored[i] - muY;
+          const dx = gt[i] - muX, dy = restored[i] - muY;
           varX += dx * dx;
           varY += dy * dy;
           covXY += dx * dy;
@@ -1428,7 +1125,6 @@
         return { mse, rmse, mae, psnr, ssim };
       }
 
-      /* ── Canvas Rendering ── */
       function renderMatrixToCanvas(canvas, mat, rows, cols, isWirePayload) {
         if (canvas.width !== cols || canvas.height !== rows) {
           canvas.width = cols;
@@ -1442,22 +1138,16 @@
           const p = i * 4;
           const val = mat[i];
           if (isWirePayload && val === SENTINEL) {
-            d[p] = 244;
-            d[p + 1] = 63;
-            d[p + 2] = 94;
-            d[p + 3] = 255;
+            d[p] = 244; d[p + 1] = 63; d[p + 2] = 94; d[p + 3] = 255;
           } else {
             const v = Math.round(clamp255(val));
-            d[p] = v;
-            d[p + 1] = v;
-            d[p + 2] = v;
-            d[p + 3] = 255;
+            d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
           }
         }
         ctx.putImageData(imgData, 0, 0);
       }
 
-      /* ── Application State & DOM Bindings ── */
+      /* ── DOM & State ── */
       const els = {
         presetSelect: document.getElementById("presetSelect"),
         dimsReadout: document.getElementById("dimsReadout"),
@@ -1528,7 +1218,7 @@
           state.gt = null;
           state.rows = state.customZbf.rows;
           state.cols = state.customZbf.cols;
-          els.gtMeta.textContent = `Wire-only .zbf (${state.customZbf.name})`;
+          els.gtMeta.textContent = `.zbf (${state.customZbf.name})`;
         } else if (choice === "custom" && state.customImage) {
           state.gt = state.customImage.data;
           state.rows = state.customImage.rows;
@@ -1543,7 +1233,7 @@
           state.gt = res.data;
           state.rows = res.rows;
           state.cols = res.cols;
-          els.gtMeta.textContent = `Preset: ${choice}`;
+          els.gtMeta.textContent = `${choice}`;
         }
         els.dimsReadout.textContent = `${state.rows}×${state.cols}`;
       }
@@ -1553,7 +1243,7 @@
         const p = computePayloadStats(state.rows, state.cols, anchors);
 
         els.bwBadge.textContent = `${p.bitmaskSavedPct.toFixed(1)}% SAVED`;
-        els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(2)}%`;
+        els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(1)}%`;
         els.rawBytesVal.textContent = `${p.rawBytes.toLocaleString()} B`;
         els.bitmaskBytesVal.textContent = `${p.bitmaskBytes.toLocaleString()} B`;
         els.bitmaskBreakdown.textContent = `4 + ${p.bitmapBytes} + ${anchors}`;
@@ -1561,9 +1251,9 @@
 
         if (state.gt) {
           const m = computeMetrics(state.gt, X, total);
-          els.psnrVal.textContent = m.psnr.toFixed(2);
-          els.ssimInline.textContent = m.ssim.toFixed(4);
-          els.rmseMaeVal.textContent = `${m.rmse.toFixed(2)} / ${m.mae.toFixed(2)}`;
+          els.psnrVal.textContent = m.psnr.toFixed(1);
+          els.ssimInline.textContent = m.ssim.toFixed(3);
+          els.rmseMaeVal.textContent = `${m.rmse.toFixed(1)} / ${m.mae.toFixed(1)}`;
           els.ssimVal.textContent = m.ssim.toFixed(4);
 
           if (altMetrics) {
@@ -1575,22 +1265,22 @@
             const signS = dSsim >= 0 ? "+" : "";
             els.deltaPsnrVal.textContent = `${signP}${dPsnr.toFixed(2)} dB`;
             els.deltaSsimVal.textContent = `${signS}${dSsim.toFixed(4)}`;
-            els.deltaBadge.textContent = `SMART ${signP}${dPsnr.toFixed(2)} dB`;
-            els.deltaBadge.className = `badge ${dPsnr >= 0 ? "badge-green" : "badge-crimson"}`;
+            els.deltaBadge.textContent = `SMART ${signP}${dPsnr.toFixed(1)} dB`;
+            els.deltaBadge.className = `metric-pill ${dPsnr >= 0 ? "pill-green" : "pill-crimson"}`;
           }
         } else {
-          els.psnrVal.textContent = "N/A";
+          els.psnrVal.textContent = "—";
           els.ssimInline.textContent = "wire-only";
           els.rmseMaeVal.textContent = "No GT (.zbf)";
           els.ssimVal.textContent = "—";
           els.deltaPsnrVal.textContent = "—";
           els.deltaSsimVal.textContent = "—";
           els.deltaBadge.textContent = "WIRE PACKET";
-          els.deltaBadge.className = "badge badge-cyan";
+          els.deltaBadge.className = "metric-pill pill-cyan";
         }
 
         els.iterVal.textContent = String(iter);
-        els.runtimeVal.textContent = `${runtimeMs.toFixed(2)} ms`;
+        els.runtimeVal.textContent = `${runtimeMs.toFixed(1)} ms`;
         els.infNormVal.textContent = infNorm >= 1e20 ? "—" : infNorm.toExponential(3);
         els.reconIterLegend.textContent = `Iter: ${iter}`;
 
@@ -1614,12 +1304,10 @@
         if (bytes.length < 4) throw new Error("Truncated .zbf header");
         const rows = bytes[0] | (bytes[1] << 8);
         const cols = bytes[2] | (bytes[3] << 8);
-        if (rows <= 0 || cols <= 0 || rows > 1024 || cols > 1024) {
-          throw new Error(`Invalid .zbf dimensions ${rows}x${cols}`);
-        }
+        if (rows <= 0 || cols <= 0 || rows > 1024 || cols > 1024) throw new Error(`Invalid dimensions`);
         const total = rows * cols;
         const bitmapBytes = Math.ceil(total / 8);
-        if (bytes.length < 4 + bitmapBytes) throw new Error("Truncated .zbf bitmask");
+        if (bytes.length < 4 + bitmapBytes) throw new Error("Truncated bitmask");
 
         const degraded = new Float32Array(total);
         const mask = new Uint8Array(total);
@@ -1629,7 +1317,7 @@
         for (let i = 0; i < total; i++) {
           const present = (bytes[4 + (i >> 3)] >> (i & 7)) & 1;
           if (present) {
-            if (valPtr >= bytes.length) throw new Error("Truncated .zbf anchor stream");
+            if (valPtr >= bytes.length) throw new Error("Truncated anchor stream");
             degraded[i] = bytes[valPtr++];
             mask[i] = 1;
             anchors++;
@@ -1670,8 +1358,8 @@
 
         renderMatrixToCanvas(els.canvasSparse, degraded, rows, cols, true);
         const retainedPct = (100 * anchors / total).toFixed(1);
-        els.payloadMeta.textContent = `${retainedPct}% Anchors (${anchors}/${total})`;
-        els.reconModeLegend.textContent = `Mode: ${mode === "smart" ? "Smart Edge-Aware" : "Uniform Random"}`;
+        els.payloadMeta.textContent = `${retainedPct}% (${anchors} anchors)`;
+        els.reconModeLegend.textContent = `${mode === "smart" ? "Smart Edge" : "Uniform"}`;
 
         const X = new Float32Array(degraded);
         const tStart = performance.now();
@@ -1688,8 +1376,8 @@
           renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
           updateTelemetryUI(iter, infNorm, elapsed, X, anchors, state.baselineOther);
           els.solverStateBadge.textContent = "CONVERGED";
-          els.solverStateBadge.className = "badge badge-green";
-          els.reconMeta.textContent = `Converged in ${iter} sweeps`;
+          els.solverStateBadge.className = "metric-pill pill-green";
+          els.reconMeta.textContent = `${iter} sweeps`;
           return;
         }
 
@@ -1699,8 +1387,8 @@
         const sweepsPerFrame = rows >= 128 ? 2 : 1;
 
         els.solverStateBadge.textContent = "SOLVING";
-        els.solverStateBadge.className = "badge badge-cyan";
-        els.reconMeta.textContent = "Live Anisotropic SOR";
+        els.solverStateBadge.className = "metric-pill pill-cyan";
+        els.reconMeta.textContent = "Live SOR";
         renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
         updateTelemetryUI(iter, 100.0, computeMs, X, anchors, state.baselineOther);
 
@@ -1720,8 +1408,8 @@
           } else {
             state.rafId = null;
             els.solverStateBadge.textContent = infNorm < TOL ? "CONVERGED" : "MAX ITER";
-            els.solverStateBadge.className = "badge badge-green";
-            els.reconMeta.textContent = `Converged in ${iter} sweeps`;
+            els.solverStateBadge.className = "metric-pill pill-green";
+            els.reconMeta.textContent = `${iter} sweeps`;
           }
         }
 
@@ -1738,9 +1426,9 @@
               state.customZbf = { ...decoded, name: file.name };
               state.customImage = null;
               els.customOption.disabled = false;
-              els.customOption.textContent = `Wire .zbf: ${file.name} (${decoded.cols}×${decoded.rows})`;
+              els.customOption.textContent = `${file.name}`;
               els.presetSelect.value = "custom";
-              els.uploadStatus.textContent = `Loaded ${decoded.rows}×${decoded.cols} .zbf`;
+              els.uploadStatus.textContent = `Loaded ${decoded.cols}×${decoded.rows} .zbf`;
               startReconstruction();
             } catch (err) {
               els.uploadStatus.textContent = `Error: ${err.message}`;
@@ -1776,11 +1464,11 @@
             }
 
             state.customZbf = null;
-            state.customImage = { data: gray, rows, cols, name: `${file.name} (${cols}×${rows})` };
+            state.customImage = { data: gray, rows, cols, name: file.name };
             els.customOption.disabled = false;
-            els.customOption.textContent = `Custom: ${file.name} (${cols}×${rows})`;
+            els.customOption.textContent = `${file.name}`;
             els.presetSelect.value = "custom";
-            els.uploadStatus.textContent = `Loaded ${cols}×${rows} image`;
+            els.uploadStatus.textContent = `Loaded ${cols}×${rows}`;
             startReconstruction();
           };
           img.src = reader.result;
@@ -1883,20 +1571,20 @@
         out.height = ph;
         const octx = out.getContext("2d");
         octx.imageSmoothingEnabled = false;
-        octx.fillStyle = "#1e293b";
+        octx.fillStyle = "#090a0f";
         octx.fillRect(0, 0, out.width, out.height);
         octx.drawImage(els.canvasGT, 0, 0, pw, ph);
         octx.drawImage(els.canvasSparse, pw + gap, 0, pw, ph);
         octx.drawImage(els.canvasRecon, (pw + gap) * 2, 0, pw, ph);
         const a = document.createElement("a");
         a.href = out.toDataURL("image/png");
-        a.download = `zeroband_comparison_${state.rows}x${state.cols}_${state.mode}.png`;
+        a.download = `zeroband_${state.rows}x${state.cols}_${state.mode}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
       });
 
-      /* Initial launch */
+      /* Initial boot */
       startReconstruction();
     })();
   </script>
