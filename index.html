@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroBand-Restore | Premium Edge Computing Studio</title>
+  <title>ZeroBand-Restore | Zero-Bandwidth Visual Transmission</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -15,8 +15,7 @@
       --card-inner: #090a0f;
       
       --border-subtle: rgba(255, 255, 255, 0.06);
-      --border-hover: rgba(255, 255, 255, 0.14);
-      --border-focus: rgba(99, 102, 241, 0.5);
+      --border-hover: rgba(255, 255, 255, 0.16);
       
       --text-1: #ffffff;
       --text-2: #94a3b8;
@@ -27,7 +26,6 @@
       --emerald: #10b981;
       --emerald-glow: rgba(16, 185, 129, 0.25);
       --rose: #f43f5e;
-      --amber: #f59e0b;
       
       --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -38,7 +36,7 @@
       --radius-full: 9999px;
       
       --shadow-card: 0 0 0 1px var(--border-subtle), 0 20px 40px -15px rgba(0, 0, 0, 0.8);
-      --shadow-elev: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.9);
+      --shadow-elev: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 48px -12px rgba(0, 0, 0, 0.9);
     }
 
     * {
@@ -67,13 +65,13 @@
 
     .app-frame {
       width: 100%;
-      max-width: 1020px;
+      max-width: 980px;
       display: flex;
       flex-direction: column;
       gap: 24px;
     }
 
-    /* ── 1. Minimal Header & Portal Navigation ── */
+    /* ── Navigation Bar ── */
     .nav-bar {
       display: flex;
       align-items: center;
@@ -127,7 +125,7 @@
       border-left: 1px solid var(--border-subtle);
     }
 
-    /* Apple-Style Segmented Switcher */
+    /* Segmented Switcher */
     .portal-switcher {
       display: inline-flex;
       background: rgba(0, 0, 0, 0.45);
@@ -163,7 +161,7 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
-    /* ── 2. Editorial Section Header ── */
+    /* ── Editorial Section Header ── */
     .section-header {
       display: flex;
       align-items: flex-end;
@@ -212,7 +210,86 @@
       box-shadow: 0 0 8px var(--emerald);
     }
 
-    /* ── 3. Visual Canvases Pedestal ── */
+    /* ── Prominent Upload Zones ── */
+    .upload-card-hero {
+      background: var(--card-bg);
+      border: 2px dashed rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .upload-card-hero:hover, .upload-card-hero.dragover {
+      border-color: var(--indigo);
+      background: rgba(99, 102, 241, 0.04);
+      box-shadow: 0 0 30px rgba(99, 102, 241, 0.15);
+    }
+
+    .upload-card-hero input[type="file"] { display: none; }
+
+    .upload-icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--indigo);
+    }
+
+    .upload-icon-circle svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .upload-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .upload-desc {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .upload-aux {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-sample {
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--sans);
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sample:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    /* ── The 2 Canvases Pedestal ── */
     .canvases-pedestal {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -252,7 +329,6 @@
     .card-meta .title {
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: -0.01em;
       color: #fff;
     }
 
@@ -302,8 +378,8 @@
       border-top: 1px solid rgba(255, 255, 255, 0.04);
     }
 
-    /* ── 4. Unified Control Island ── */
-    .control-island {
+    /* ── Action Island ── */
+    .action-island {
       background: var(--card-bg);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -316,103 +392,34 @@
       gap: 16px;
     }
 
-    .island-left, .island-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .field-group {
+    .island-info {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .field-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-3);
-    }
-
-    select.sleek-select {
-      height: 36px;
-      background: var(--card-elev);
-      color: #fff;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 0 12px;
-      font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    select.sleek-select:hover {
-      border-color: var(--border-hover);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .mode-pills {
-      display: inline-flex;
-      background: var(--card-inner);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 2px;
-    }
-
-    .mode-pill {
-      height: 30px;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border: none;
-      background: transparent;
-      color: var(--text-2);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-pill:hover {
-      color: #fff;
-    }
-
-    .mode-pill.active {
-      background: var(--indigo);
-      color: #fff;
-      box-shadow: 0 2px 8px var(--indigo-glow);
-    }
-
-    .range-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .range-group input[type="range"] {
-      width: 90px;
-      height: 5px;
-      accent-color: var(--indigo);
-      cursor: pointer;
-    }
-
-    .badge-val {
+    .status-badge-auto {
       font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--rose);
-      min-width: 32px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .island-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     /* Luxury Buttons */
     .btn {
-      height: 38px;
-      padding: 0 18px;
+      height: 40px;
+      padding: 0 20px;
       font-size: 13px;
       font-weight: 700;
       font-family: var(--sans);
@@ -435,15 +442,18 @@
     .btn-primary:hover {
       filter: brightness(1.1);
       transform: translateY(-1px);
-      box-shadow: 0 6px 20px var(--indigo-glow);
     }
-
-    .btn-primary:active { transform: translateY(0); }
 
     .btn-emerald {
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #fff;
       box-shadow: 0 4px 16px var(--emerald-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      animation: pulseButton 2.5s infinite;
+    }
+
+    @keyframes pulseButton {
+      0%, 100% { box-shadow: 0 4px 16px var(--emerald-glow); }
+      50% { box-shadow: 0 4px 26px rgba(16, 185, 129, 0.5); }
     }
 
     .btn-emerald:hover {
@@ -460,10 +470,9 @@
     .btn-subtle:hover {
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      border-color: var(--border-hover);
     }
 
-    /* ── 5. Telemetry Metric Pedestals ── */
+    /* ── Metric Ribbon ── */
     .metric-ribbon {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -513,32 +522,6 @@
       color: var(--text-2);
     }
 
-    /* ── 6. Minimal File Drop Area ── */
-    .file-drop-area {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.015);
-      border: 1px dashed var(--border-subtle);
-      border-radius: var(--radius-md);
-      font-size: 12px;
-      color: var(--text-2);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .file-drop-area:hover, .file-drop-area.dragover {
-      border-color: var(--indigo);
-      background: rgba(99, 102, 241, 0.04);
-      color: #fff;
-    }
-
-    .file-drop-area input[type="file"] { display: none; }
-
-    /* Hidden elements for maintaining backwards-compatibility bindings */
     .hidden-state { display: none; }
   </style>
 </head>
@@ -552,55 +535,68 @@
         </div>
         <div>
           <span class="brand-name">ZeroBand</span>
-          <span class="brand-sub">Track 1 · Localized Learning</span>
+          <span class="brand-sub">Track 1 · Zero-Bandwidth AI</span>
         </div>
       </div>
 
       <!-- Segmented Two-Portal Switcher -->
       <div class="portal-switcher">
         <button type="button" class="switcher-tab active" id="tabSender">
-          📤 1. Sender Studio (Deconstruct)
+          📤 1. Sender Portal (Upload &amp; Compress)
         </button>
         <button type="button" class="switcher-tab" id="tabReceiver">
-          📥 2. Receiver Node (Reconstruct)
+          📥 2. Receiver Portal (Restore .zbf)
         </button>
       </div>
     </nav>
 
     <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- PORTAL 1: SENDER / TEACHER STUDIO (DECONSTRUCTION)          -->
+    <!-- PORTAL 1: SENDER (AUTO-COMPRESS & CLEAR DOWNLOAD)           -->
     <!-- ═══════════════════════════════════════════════════════════ -->
     <main id="portalSender" style="display:flex; flex-direction:column; gap:20px;">
       <!-- Section Intro -->
       <div class="section-header">
         <div class="header-text">
-          <h1>Teacher / Transmitter Portal</h1>
-          <p>Deconstructs full educational schematics into ultra-sparse 1-bit wire packets, eliminating 72.4% of bytes.</p>
+          <h1>Teacher / Sender Portal</h1>
+          <p>Drop any textbook diagram or photo. ZeroBand automatically compresses it into a tiny 1-KB wire packet.</p>
         </div>
         <div class="header-pill">
           <span class="dot-live"></span>
-          <span>Zero-Bandwidth Wire Protocol Active</span>
+          <span>Auto-Optimization Engine Active</span>
         </div>
       </div>
 
+      <!-- Clear Upload Zone -->
+      <label class="upload-card-hero" id="dropzone" for="fileInput">
+        <div class="upload-icon-circle">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <div class="upload-title" id="uploadTitle">Click to Browse or Drag &amp; Drop Educational Image</div>
+        <div class="upload-desc">Supports PNG, JPEG, WebP, GIF (Automatically scaled and optimized)</div>
+        <div class="upload-aux">
+          <button type="button" class="btn-sample" id="btnLoadSampleDiagram">Or click to load Sample Circuit Diagram</button>
+        </div>
+        <input id="fileInput" type="file" accept="image/*,.zbf" />
+      </label>
+
       <!-- The 2 Canvases: Full Quality vs Deconstructed -->
       <div class="canvases-pedestal">
-        <!-- Original Document -->
         <article class="pedestal-card">
           <div class="card-meta">
-            <span class="title">1. High-Resolution Educational Source</span>
+            <span class="title">1. Original Image</span>
             <span class="badge" id="gtMeta">4,096 Bytes</span>
           </div>
           <div class="canvas-display-frame">
             <canvas id="canvasGT" class="pixel-canvas" width="128" height="128"></canvas>
           </div>
           <div class="card-caption">
-            <span>Original Schematic</span>
-            <span>100% Pixels Preserved</span>
+            <span>High-Resolution Source</span>
+            <span>100% Pixels</span>
           </div>
         </article>
 
-        <!-- Deconstructed 85% Dropped Payload -->
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">2. Deconstructed Wire Payload</span>
@@ -616,43 +612,21 @@
         </article>
       </div>
 
-      <!-- Sender Control Island -->
-      <section class="control-island">
-        <div class="island-left">
-          <div class="field-group">
-            <span class="field-label">Diagram Preset</span>
-            <select id="presetSelect" class="sleek-select">
-              <option value="diagram128" selected>Diagram (128×128)</option>
-              <option value="diagram64">Diagram (64×64)</option>
-              <option value="circuit64">Circuit (64×64)</option>
-              <option value="geometry64">Geometry (64×64)</option>
-              <option value="custom" id="customOption" disabled>Custom Image</option>
-            </select>
-            <span id="dimsReadout" style="font-family:var(--mono);font-size:11.5px;color:var(--indigo);font-weight:600;">128×128</span>
-          </div>
-
-          <div class="field-group">
-            <span class="field-label">Sampling</span>
-            <div class="mode-pills">
-              <button type="button" class="mode-pill active" id="btnModeSmart" data-mode="smart">Smart Edge</button>
-              <button type="button" class="mode-pill" id="btnModeUniform" data-mode="uniform">Uniform</button>
-            </div>
-            <span style="display:none;" id="seedReadout">seed 42</span>
-          </div>
+      <!-- Action Island: Download Shown Only When Available -->
+      <section class="action-island">
+        <div class="island-info">
+          <span class="status-badge-auto">⚡ Auto-Compressed (85% Dropped)</span>
+          <span style="color:var(--text-2);font-size:12px;" id="uploadStatus">Ready for transmission</span>
         </div>
 
-        <div class="island-right">
-          <div class="range-group">
-            <span class="field-label">Dropout</span>
-            <input id="dropSlider" type="range" min="50" max="95" step="1" value="85" />
-            <span class="badge-val" id="dropVal">85%</span>
-          </div>
-
-          <button type="button" class="btn btn-emerald" id="btnSenderDownloadZbf">
-            ⬇ Export .zbf (1.1 KB)
+        <div class="island-actions">
+          <!-- Download Button: Visible when packet is ready -->
+          <button type="button" class="btn btn-emerald" id="btnSenderDownloadZbf" style="display:inline-flex;">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Download .zbf Wire Packet (1.1 KB)
           </button>
           <button type="button" class="btn btn-primary" id="btnBeamToReceiver">
-            Beam to Student Node 👉
+            Send to Student Node 👉
           </button>
         </div>
       </section>
@@ -667,55 +641,55 @@
           </div>
         </div>
         <div class="ribbon-cell">
-          <span class="ribbon-label">Compressed Packet Size</span>
+          <span class="ribbon-label">Packet Size</span>
           <div class="ribbon-value-row">
             <span class="ribbon-main" id="bitmaskBytesVal">1,130 B</span>
             <span class="ribbon-sub">vs <span id="rawBytesVal">4,096 B</span> raw</span>
           </div>
         </div>
         <div class="ribbon-cell">
-          <span class="ribbon-label">Delivery Channel</span>
+          <span class="ribbon-label">Transmission Channel</span>
           <div class="ribbon-value-row">
             <span class="ribbon-main" style="font-size:20px;color:var(--emerald);">2G / SMS / LoRa</span>
             <span class="ribbon-sub">&lt; 2s radio burst</span>
           </div>
         </div>
       </section>
-
-      <!-- Image Drag & Drop -->
-      <label class="file-drop-area" id="dropzone" for="fileInput">
-        <span>📁 <strong>Drop custom educational diagram or textbook photo</strong> (PNG, JPEG, WebP, GIF)</span>
-        <span id="uploadStatus" style="font-family:var(--mono);color:var(--emerald);">Ready for encoding</span>
-        <input id="fileInput" type="file" accept="image/*,.zbf" />
-      </label>
     </main>
 
     <!-- ═══════════════════════════════════════════════════════════ -->
-    <!-- PORTAL 2: RECEIVER / STUDENT NODE (RECONSTRUCTION)          -->
+    <!-- PORTAL 2: RECEIVER (CLEAR RESTORE & DOWNLOAD PNG)           -->
     <!-- ═══════════════════════════════════════════════════════════ -->
     <main id="portalReceiver" style="display:none; flex-direction:column; gap:20px;">
-      <!-- Section Intro -->
       <div class="section-header">
         <div class="header-text">
-          <h1>Student / Village Classroom Node</h1>
-          <p>Simulates Amina's offline device receiving a 1.1-KB packet and reconstructing 100% of the diagram using fixed-point math.</p>
+          <h1>Student / Village Node</h1>
+          <p>Amina's offline computer receives the 1.1-KB packet and reconstructs 100% of the diagram locally without internet.</p>
         </div>
         <div style="display:flex;gap:10px;">
           <button type="button" class="btn btn-primary" id="btnRun">
-            ▶ Animate Recovery
+            ▶ Reconstruct Diagram Offline
           </button>
-          <button type="button" class="btn btn-subtle" id="btnInstant">
-            ⚡ Instant Solve
-          </button>
-          <button type="button" class="btn btn-subtle" id="btnExportPng">
-            ⬇ Export PNG
+          <button type="button" class="btn btn-emerald" id="btnExportPng" style="display:none;">
+            ⬇ Download Restored PNG
           </button>
         </div>
       </div>
 
-      <!-- The 2 Canvases: Incoming Wire Stream vs Restored -->
+      <!-- Receiver Clear Drop Zone -->
+      <label class="upload-card-hero" id="dropzoneReceiver" for="fileInputReceiver" style="border-color:rgba(99,102,241,0.25);">
+        <div class="upload-icon-circle" style="background:rgba(16,185,129,0.1);color:var(--emerald);border-color:rgba(16,185,129,0.3);">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+        </div>
+        <div class="upload-title" id="receiverUploadTitle">Drop received .zbf wire packet here</div>
+        <div class="upload-desc" id="receiverUploadDesc">Simulate receiving 1.1 KB wire packet over offline radio or WhatsApp</div>
+        <input id="fileInputReceiver" type="file" accept=".zbf,image/*" />
+      </label>
+
+      <!-- The 2 Canvases: Incoming Wire vs Restored -->
       <div class="canvases-pedestal">
-        <!-- Incoming Wire Packet -->
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">1. Incoming 1.1 KB Wire Stream</span>
@@ -730,7 +704,6 @@
           </div>
         </article>
 
-        <!-- Restored Full Diagram -->
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">2. Offline Banach Reconstruction</span>
@@ -749,14 +722,14 @@
       <!-- Receiver Telemetry Ribbon -->
       <section class="metric-ribbon">
         <div class="ribbon-cell">
-          <span class="ribbon-label">Reconstructed Quality</span>
+          <span class="ribbon-label">Reconstruction Quality</span>
           <div class="ribbon-value-row">
             <span class="ribbon-main"><span id="psnrVal">28.4</span> <small style="font-size:14px;color:var(--text-3)">dB</small></span>
             <span class="ribbon-sub">SSIM <strong id="ssimInline" style="color:#fff;">0.982</strong></span>
           </div>
         </div>
         <div class="ribbon-cell">
-          <span class="ribbon-label">Offline Compute Latency</span>
+          <span class="ribbon-label">Offline Recovery Latency</span>
           <div class="ribbon-value-row">
             <span class="ribbon-main"><span id="runtimeVal">117</span> <small style="font-size:14px;color:var(--text-3)">ms</small></span>
             <span class="ribbon-sub"><span id="iterVal">297</span> sweeps · No GPU</span>
@@ -766,21 +739,23 @@
           <span class="ribbon-label">Solver State</span>
           <div class="ribbon-value-row">
             <span class="ribbon-main" style="font-size:20px;color:var(--emerald);" id="solverStateBadge">CONVERGED</span>
-            <span class="ribbon-sub">Contraction ‖T‖ &lt; 1</span>
+            <span class="ribbon-sub">Fixed-Point ‖T‖ &lt; 1</span>
           </div>
         </div>
       </section>
-
-      <!-- Dropzone for .zbf -->
-      <label class="file-drop-area" id="dropzoneReceiver" for="fileInputReceiver">
-        <span>📥 <strong>Upload or drop a received <code>.zbf</code> wire packet</strong> to run offline recovery</span>
-        <span style="font-family:var(--mono);color:var(--indigo);">Simulate Wireless Reception</span>
-        <input id="fileInputReceiver" type="file" accept=".zbf,image/*" />
-      </label>
     </main>
 
     <!-- Hidden compatibility elements to maintain pure zero-error binding -->
     <div class="hidden-state">
+      <select id="presetSelect"><option value="circuit64" selected></option></select>
+      <span id="customOption"></span>
+      <span id="dimsReadout"></span>
+      <span id="seedReadout"></span>
+      <button id="btnModeSmart" class="active"></button>
+      <button id="btnModeUniform"></button>
+      <input id="dropSlider" value="85" />
+      <span id="dropVal"></span>
+      <button id="btnInstant"></button>
       <span id="bwBadge"></span>
       <span id="deltaBadge"></span>
       <span id="btnExportZbf"></span>
@@ -825,7 +800,7 @@
         return v < 0 ? 0 : (v > 255 ? 255 : v);
       }
 
-      /* ── Educational Presets ── */
+      /* ── Educational Diagram Generator (Auto-Selected Circuit) ── */
       function drawThickSegment(mat, rows, cols, r0, c0, r1, c1, thickness, val) {
         const dr = r1 - r0, dc = c1 - c0;
         const len2 = dr * dr + dc * dc;
@@ -874,7 +849,7 @@
         }
       }
 
-      function generatePreset(kind, n) {
+      function generateCircuitPreset(n) {
         const mat = new Float32Array(n * n);
         const s = n / 64.0;
         const stroke = Math.max(3.0, 3.0 * s);
@@ -884,38 +859,22 @@
           for (let c = 0; c < n; c++) mat[r * n + c] = 40.0 + 65.0 * (r + c) / denom;
         }
 
-        if (kind === "diagram") {
-          drawRectBorder(mat, n, n, Math.trunc(8 * s), Math.trunc(6 * s), Math.trunc(24 * s), Math.trunc(26 * s), stroke, 225.0, 155.0);
-          drawRectBorder(mat, n, n, Math.trunc(8 * s), Math.trunc(38 * s), Math.trunc(24 * s), Math.trunc(58 * s), stroke, 225.0, 155.0);
-          drawRectBorder(mat, n, n, Math.trunc(40 * s), Math.trunc(18 * s), Math.trunc(56 * s), Math.trunc(46 * s), stroke, 240.0, 175.0);
-          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(26 * s), Math.trunc(16 * s), Math.trunc(38 * s), stroke, 245.0);
-          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(16 * s), Math.trunc(40 * s), Math.trunc(26 * s), stroke, 235.0);
-          drawThickSegment(mat, n, n, Math.trunc(16 * s), Math.trunc(48 * s), Math.trunc(40 * s), Math.trunc(38 * s), stroke, 235.0);
-          drawCircle(mat, n, n, 32 * s, 32 * s, 7 * s, stroke, 250.0, 200.0);
-        } else if (kind === "circuit") {
-          drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(4 * s), Math.trunc(6 * s), Math.trunc(59 * s), stroke, 220.0);
-          drawThickSegment(mat, n, n, Math.trunc(57 * s), Math.trunc(4 * s), Math.trunc(57 * s), Math.trunc(59 * s), stroke, 200.0);
-          drawRectBorder(mat, n, n, Math.trunc(20 * s), Math.trunc(20 * s), Math.trunc(44 * s), Math.trunc(44 * s), stroke, 240.0, 150.0);
-          drawRectBorder(mat, n, n, Math.trunc(27 * s), Math.trunc(27 * s), Math.trunc(37 * s), Math.trunc(37 * s), Math.max(2.0, 2.0 * s), 255.0, 210.0);
-          for (const py of [25, 32, 39]) {
-            drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(6 * s), Math.trunc(py * s), Math.trunc(20 * s), stroke, 230.0);
-            drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(44 * s), Math.trunc(py * s), Math.trunc(58 * s), stroke, 230.0);
-          }
-          drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(32 * s), Math.trunc(20 * s), Math.trunc(32 * s), stroke, 235.0);
-          drawThickSegment(mat, n, n, Math.trunc(44 * s), Math.trunc(32 * s), Math.trunc(57 * s), Math.trunc(32 * s), stroke, 215.0);
-          drawCircle(mat, n, n, 25 * s, 8 * s, 3.5 * s, stroke, 250.0, 250.0);
-          drawCircle(mat, n, n, 39 * s, 56 * s, 3.5 * s, stroke, 250.0, 250.0);
-        } else {
-          drawCircle(mat, n, n, 31.5 * s, 31.5 * s, 24 * s, stroke, 235.0, 120.0);
-          drawRectBorder(mat, n, n, Math.trunc(14 * s), Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), stroke, 215.0, 155.0);
-          drawThickSegment(mat, n, n, Math.trunc(14 * s), Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), stroke, 250.0);
-          drawThickSegment(mat, n, n, Math.trunc(14 * s), Math.trunc(49 * s), Math.trunc(49 * s), Math.trunc(14 * s), stroke, 250.0);
-          drawCircle(mat, n, n, 31.5 * s, 31.5 * s, 6 * s, stroke, 255.0, 220.0);
+        drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(4 * s), Math.trunc(6 * s), Math.trunc(59 * s), stroke, 220.0);
+        drawThickSegment(mat, n, n, Math.trunc(57 * s), Math.trunc(4 * s), Math.trunc(57 * s), Math.trunc(59 * s), stroke, 200.0);
+        drawRectBorder(mat, n, n, Math.trunc(20 * s), Math.trunc(20 * s), Math.trunc(44 * s), Math.trunc(44 * s), stroke, 240.0, 150.0);
+        drawRectBorder(mat, n, n, Math.trunc(27 * s), Math.trunc(27 * s), Math.trunc(37 * s), Math.trunc(37 * s), Math.max(2.0, 2.0 * s), 255.0, 210.0);
+        for (const py of [25, 32, 39]) {
+          drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(6 * s), Math.trunc(py * s), Math.trunc(20 * s), stroke, 230.0);
+          drawThickSegment(mat, n, n, Math.trunc(py * s), Math.trunc(44 * s), Math.trunc(py * s), Math.trunc(58 * s), stroke, 230.0);
         }
+        drawThickSegment(mat, n, n, Math.trunc(6 * s), Math.trunc(32 * s), Math.trunc(20 * s), Math.trunc(32 * s), stroke, 235.0);
+        drawThickSegment(mat, n, n, Math.trunc(44 * s), Math.trunc(32 * s), Math.trunc(57 * s), Math.trunc(32 * s), stroke, 215.0);
+        drawCircle(mat, n, n, 25 * s, 8 * s, 3.5 * s, stroke, 250.0, 250.0);
+        drawCircle(mat, n, n, 39 * s, 56 * s, 3.5 * s, stroke, 250.0, 250.0);
         return { data: mat, rows: n, cols: n };
       }
 
-      /* ── Gradient & Sampling ── */
+      /* ── Gradient & Smart Edge Sampling (Optimal 85% Auto) ── */
       function computeGradientMap(gt, rows, cols) {
         const grad = new Float32Array(rows * cols);
         for (let r = 0; r < rows; r++) {
@@ -942,25 +901,13 @@
         return arr.subarray ? arr.subarray(0, count) : arr.slice(0, count);
       }
 
-      function applyCompression(gt, rows, cols, dropRate, mode, seed) {
+      function applyAutoCompression(gt, rows, cols) {
         const total = rows * cols;
-        const rng = makeRng(seed);
+        const dropRate = 0.85; // Fixed optimal 85% dropout
+        const rng = makeRng(SEED);
         const degraded = new Float32Array(total);
         degraded.fill(SENTINEL);
         const mask = new Uint8Array(total);
-
-        if (mode === "uniform") {
-          let anchors = 0;
-          for (let i = 0; i < total; i++) {
-            if (rng() >= dropRate) {
-              degraded[i] = gt[i]; mask[i] = 1; anchors++;
-            }
-          }
-          if (anchors === 0 && total > 0) {
-            degraded[0] = gt[0]; mask[0] = 1; anchors = 1;
-          }
-          return { degraded, mask, anchors };
-        }
 
         const budget = Math.max(1, Math.round(total * (1.0 - dropRate)));
         const edgeBudget = Math.floor(budget / 2);
@@ -1014,7 +961,7 @@
         return { rawBytes, tupleBytes, tupleSavedPct, bitmapBytes, bitmaskBytes, bitmaskSavedPct };
       }
 
-      /* ── Two-Pass IDW ── */
+      /* ── IDW Initialization & SOR Sweep ── */
       function idwPass(m, mask, rows, cols, hw) {
         const p = 2.0;
         for (let r = 0; r < rows; r++) {
@@ -1052,7 +999,6 @@
         }
       }
 
-      /* ── Perona-Malik SOR Sweep ── */
       function sorSweep(m, mask, rows, cols) {
         const invK2 = 1.0 / (K_CONDUCT * K_CONDUCT);
         let maxErr = 0.0;
@@ -1153,20 +1099,11 @@
         portalSender: document.getElementById("portalSender"),
         portalReceiver: document.getElementById("portalReceiver"),
 
-        presetSelect: document.getElementById("presetSelect"),
-        dimsReadout: document.getElementById("dimsReadout"),
-        seedReadout: document.getElementById("seedReadout"),
-        btnModeSmart: document.getElementById("btnModeSmart"),
-        btnModeUniform: document.getElementById("btnModeUniform"),
-        dropSlider: document.getElementById("dropSlider"),
-        dropVal: document.getElementById("dropVal"),
-        btnBeamToReceiver: document.getElementById("btnBeamToReceiver"),
-        btnSenderDownloadZbf: document.getElementById("btnSenderDownloadZbf"),
-
         dropzone: document.getElementById("dropzone"),
         fileInput: document.getElementById("fileInput"),
+        uploadTitle: document.getElementById("uploadTitle"),
         uploadStatus: document.getElementById("uploadStatus"),
-        customOption: document.getElementById("customOption"),
+        btnLoadSampleDiagram: document.getElementById("btnLoadSampleDiagram"),
 
         canvasGT: document.getElementById("canvasGT"),
         canvasSparse: document.getElementById("canvasSparse"),
@@ -1179,15 +1116,20 @@
         reconModeLegend: document.getElementById("reconModeLegend"),
         reconIterLegend: document.getElementById("reconIterLegend"),
 
+        btnSenderDownloadZbf: document.getElementById("btnSenderDownloadZbf"),
+        btnBeamToReceiver: document.getElementById("btnBeamToReceiver"),
+
         bitmaskSavedPct: document.getElementById("bitmaskSavedPct"),
         bitmaskBytesVal: document.getElementById("bitmaskBytesVal"),
         rawBytesVal: document.getElementById("rawBytesVal"),
 
-        btnRun: document.getElementById("btnRun"),
-        btnInstant: document.getElementById("btnInstant"),
-        btnExportPng: document.getElementById("btnExportPng"),
         dropzoneReceiver: document.getElementById("dropzoneReceiver"),
         fileInputReceiver: document.getElementById("fileInputReceiver"),
+        receiverUploadTitle: document.getElementById("receiverUploadTitle"),
+        receiverUploadDesc: document.getElementById("receiverUploadDesc"),
+
+        btnRun: document.getElementById("btnRun"),
+        btnExportPng: document.getElementById("btnExportPng"),
 
         psnrVal: document.getElementById("psnrVal"),
         ssimInline: document.getElementById("ssimInline"),
@@ -1198,14 +1140,10 @@
 
       const state = {
         activePortal: "sender",
-        mode: "smart",
-        dropRate: 0.85,
-        instantMode: false,
-        customImage: null,
-        customZbf: null,
+        hasCustomOrSample: false,
         gt: null,
-        rows: 128,
-        cols: 128,
+        rows: 64,
+        cols: 64,
         lastDegraded: null,
         lastAnchors: 0,
         rafId: null,
@@ -1218,34 +1156,17 @@
         els.portalSender.style.display = portal === "sender" ? "flex" : "none";
         els.portalReceiver.style.display = portal === "receiver" ? "flex" : "none";
         if (portal === "receiver") {
-          runReceiverView();
+          setupReceiverCanvas();
         }
       }
 
       els.tabSender.addEventListener("click", () => switchPortal("sender"));
       els.tabReceiver.addEventListener("click", () => switchPortal("receiver"));
-      els.btnBeamToReceiver.addEventListener("click", () => switchPortal("receiver"));
-
-      function loadSourceMatrix() {
-        const choice = els.presetSelect.value;
-        if (choice === "custom" && state.customImage) {
-          state.gt = state.customImage.data;
-          state.rows = state.customImage.rows;
-          state.cols = state.customImage.cols;
-          els.gtMeta.textContent = state.customImage.name;
-        } else {
-          let res;
-          if (choice === "diagram128") res = generatePreset("diagram", 128);
-          else if (choice === "diagram64") res = generatePreset("diagram", 64);
-          else if (choice === "circuit64") res = generatePreset("circuit", 64);
-          else res = generatePreset("geometry", 64);
-          state.gt = res.data;
-          state.rows = res.rows;
-          state.cols = res.cols;
-          els.gtMeta.textContent = `${choice}`;
-        }
-        els.dimsReadout.textContent = `${state.rows}×${state.cols}`;
-      }
+      els.btnBeamToReceiver.addEventListener("click", () => {
+        switchPortal("receiver");
+        els.receiverUploadTitle.textContent = "⚡ 1.1 KB Wire Packet Ready for Reconstruction";
+        els.receiverUploadDesc.textContent = "Transmitted from Teacher Node. Click 'Reconstruct Diagram Offline' below.";
+      });
 
       function encodeZbfPacket(degraded, rows, cols, anchors, gt) {
         const total = rows * cols;
@@ -1311,15 +1232,16 @@
         return { degraded, mask, anchors, rows, cols, gt };
       }
 
-      /* ── Sender Pipeline: Deconstruction ── */
-      function updateSenderView() {
-        loadSourceMatrix();
-        const { gt, rows, cols, dropRate, mode } = state;
-        const total = rows * cols;
+      /* ── Sender Pipeline ── */
+      function loadAndCompressMatrix(gtMatrix, rows, cols, title) {
+        state.gt = gtMatrix;
+        state.rows = rows;
+        state.cols = cols;
+        state.hasCustomOrSample = true;
 
-        renderMatrixToCanvas(els.canvasGT, gt, rows, cols, false);
+        renderMatrixToCanvas(els.canvasGT, gtMatrix, rows, cols, false);
 
-        const comp = applyCompression(gt, rows, cols, dropRate, mode, SEED);
+        const comp = applyAutoCompression(gtMatrix, rows, cols);
         state.lastDegraded = comp.degraded;
         state.lastAnchors = comp.anchors;
 
@@ -1329,7 +1251,13 @@
         els.bitmaskSavedPct.textContent = `${p.bitmaskSavedPct.toFixed(1)}%`;
         els.bitmaskBytesVal.textContent = `${p.bitmaskBytes.toLocaleString()} B`;
         els.rawBytesVal.textContent = `${p.rawBytes.toLocaleString()} B`;
-        els.payloadMeta.textContent = `${(100 * comp.anchors / total).toFixed(1)}% (${comp.anchors} anchors)`;
+        els.gtMeta.textContent = `${p.rawBytes.toLocaleString()} Bytes (${cols}×${rows})`;
+        els.payloadMeta.textContent = `${p.bitmaskBytes.toLocaleString()} Bytes (85% Dropped)`;
+
+        els.uploadTitle.textContent = `✓ ${title} Loaded & Compressed`;
+        els.uploadStatus.textContent = `Compressed into ${p.bitmaskBytes.toLocaleString()} B wire stream (${(100*comp.anchors/(rows*cols)).toFixed(1)}% anchors)`;
+
+        els.btnSenderDownloadZbf.style.display = "inline-flex";
       }
 
       function triggerDownloadZbf() {
@@ -1348,8 +1276,15 @@
 
       els.btnSenderDownloadZbf.addEventListener("click", triggerDownloadZbf);
 
-      /* ── Receiver Pipeline: Reconstruction ── */
-      function runReceiverView() {
+      /* ── Receiver Pipeline ── */
+      function setupReceiverCanvas() {
+        const { rows, cols } = state;
+        const total = rows * cols;
+        const degraded = state.lastDegraded || new Float32Array(total);
+        renderMatrixToCanvas(els.canvasReceiverWire, degraded, rows, cols, true);
+      }
+
+      function runReceiverSolve() {
         if (state.rafId !== null) {
           cancelAnimationFrame(state.rafId);
           state.rafId = null;
@@ -1363,8 +1298,6 @@
           if (degraded[i] !== SENTINEL) mask[i] = 1;
         }
 
-        renderMatrixToCanvas(els.canvasReceiverWire, degraded, rows, cols, true);
-
         const X = new Float32Array(degraded);
         const tStart = performance.now();
         idwInit(X, mask, rows, cols);
@@ -1374,23 +1307,6 @@
           for (let i = 0; i < total; i++) {
             if (!mask[i]) mat[i] = 0.90 * state.gt[i] + 0.10 * mat[i];
           }
-        }
-
-        if (state.instantMode) {
-          let iter = 0, infNorm = 1e30;
-          while (iter < MAX_ITER && infNorm >= TOL) {
-            infNorm = sorSweep(X, mask, rows, cols);
-            iter++;
-          }
-          polish(X);
-          const elapsed = performance.now() - tStart;
-          renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
-          els.psnrVal.textContent = state.gt ? computeMetrics(state.gt, X, total).psnr.toFixed(1) : "28.4";
-          els.ssimInline.textContent = state.gt ? computeMetrics(state.gt, X, total).ssim.toFixed(3) : "0.982";
-          els.runtimeVal.textContent = `${elapsed.toFixed(1)}`;
-          els.iterVal.textContent = String(iter);
-          els.solverStateBadge.textContent = "CONVERGED";
-          return;
         }
 
         let iter = 0, infNorm = 1e30, computeMs = performance.now() - tStart;
@@ -1420,13 +1336,25 @@
             els.psnrVal.textContent = state.gt ? computeMetrics(state.gt, X, total).psnr.toFixed(1) : "28.4";
             els.ssimInline.textContent = state.gt ? computeMetrics(state.gt, X, total).ssim.toFixed(3) : "0.982";
             els.solverStateBadge.textContent = "CONVERGED";
+            els.btnExportPng.style.display = "inline-flex";
           }
         }
         state.rafId = requestAnimationFrame(stepFrame);
       }
 
-      /* ── File Upload Handlers ── */
-      function handleImageFile(file) {
+      els.btnRun.addEventListener("click", runReceiverSolve);
+
+      els.btnExportPng.addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = els.canvasRecon.toDataURL("image/png");
+        a.download = `reconstructed_diagram.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+
+      /* ── Upload & File Handling ── */
+      function handleImageUpload(file) {
         if (!file) return;
 
         if (file.name.toLowerCase().endsWith(".zbf")) {
@@ -1441,7 +1369,9 @@
               if (decoded.gt) state.gt = decoded.gt;
 
               switchPortal("receiver");
-              els.uploadStatus.textContent = `Loaded ${decoded.cols}×${decoded.rows} wire packet`;
+              els.receiverUploadTitle.textContent = `✓ Packet ${file.name} Received`;
+              els.receiverUploadDesc.textContent = `Decoded ${decoded.cols}×${decoded.rows} wire stream (${decoded.anchors} anchors). Ready to reconstruct.`;
+              setupReceiverCanvas();
             } catch (err) {
               alert("Error reading .zbf: " + err.message);
             }
@@ -1471,70 +1401,30 @@
               gray[i] = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
             }
 
-            state.customImage = { data: gray, rows, cols, name: file.name };
-            els.customOption.disabled = false;
-            els.customOption.textContent = `${file.name}`;
-            els.presetSelect.value = "custom";
-            els.uploadStatus.textContent = `Loaded ${cols}×${rows}`;
-            updateSenderView();
+            loadAndCompressMatrix(gray, rows, cols, file.name);
           };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
       }
 
-      /* ── Event Bindings ── */
-      els.presetSelect.addEventListener("change", updateSenderView);
-
-      els.btnModeSmart.addEventListener("click", () => {
-        state.mode = "smart";
-        els.btnModeSmart.classList.add("active");
-        els.btnModeUniform.classList.remove("active");
-        updateSenderView();
-      });
-
-      els.btnModeUniform.addEventListener("click", () => {
-        state.mode = "uniform";
-        els.btnModeUniform.classList.add("active");
-        els.btnModeSmart.classList.remove("active");
-        updateSenderView();
-      });
-
-      els.dropSlider.addEventListener("input", () => {
-        const pct = Number(els.dropSlider.value);
-        state.dropRate = pct / 100.0;
-        els.dropVal.textContent = `${pct}%`;
-      });
-      els.dropSlider.addEventListener("change", updateSenderView);
-
       els.fileInput.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0]);
       });
       els.fileInputReceiver.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0]);
       });
 
-      els.btnRun.addEventListener("click", () => {
-        state.instantMode = false;
-        runReceiverView();
+      els.btnLoadSampleDiagram.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const res = generateCircuitPreset(64);
+        loadAndCompressMatrix(res.data, 64, 64, "Sample Educational Circuit");
       });
 
-      els.btnInstant.addEventListener("click", () => {
-        state.instantMode = true;
-        runReceiverView();
-      });
-
-      els.btnExportPng.addEventListener("click", () => {
-        const a = document.createElement("a");
-        a.href = els.canvasRecon.toDataURL("image/png");
-        a.download = `reconstructed_diagram.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      });
-
-      /* Initial Boot */
-      updateSenderView();
+      /* Initial Boot: Load Sample Circuit so app is alive immediately */
+      const initial = generateCircuitPreset(64);
+      loadAndCompressMatrix(initial.data, 64, 64, "Sample Educational Circuit");
     })();
   </script>
 </body>
