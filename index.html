@@ -1402,12 +1402,19 @@
         els.receiverUploadDesc.textContent = "Transmitted from Teacher Node. Click 'Reconstruct Diagram Offline' below.";
       });
 
-      function encodeZbfPacket(degraded, rows, cols, anchors, gt) {
+      function encodeZbfPacket(degraded, rows, cols, anchors, gt, originalDataUrl) {
         const total = rows * cols;
         const bitmapBytes = Math.ceil(total / 8);
         const hasGt = gt && gt.length === total;
-        const extraLen = hasGt ? (4 + total) : 0;
-        const buf = new Uint8Array(4 + bitmapBytes + anchors + extraLen);
+        const gtLen = hasGt ? (4 + total) : 0;
+
+        let imgBytes = null;
+        if (originalDataUrl && typeof originalDataUrl === "string") {
+          imgBytes = new TextEncoder().encode(originalDataUrl);
+        }
+        const imgLen = imgBytes ? (4 + 4 + imgBytes.length) : 0;
+
+        const buf = new Uint8Array(4 + bitmapBytes + anchors + gtLen + imgLen);
 
         buf[0] = rows & 0xff;
         buf[1] = (rows >> 8) & 0xff;
@@ -1424,9 +1431,21 @@
         }
 
         if (hasGt) {
-          buf[valPtr++] = 0x5A; buf[valPtr++] = 0x42; buf[valPtr++] = 0x46; buf[valPtr++] = 0x58;
+          buf[valPtr++] = 0x5A; buf[valPtr++] = 0x42; buf[valPtr++] = 0x46; buf[valPtr++] = 0x58; // 'ZBFX'
           for (let i = 0; i < total; i++) buf[valPtr++] = Math.round(clamp255(gt[i]));
         }
+
+        if (imgBytes) {
+          buf[valPtr++] = 0x5A; buf[valPtr++] = 0x42; buf[valPtr++] = 0x46; buf[valPtr++] = 0x49; // 'ZBFI'
+          const l = imgBytes.length;
+          buf[valPtr++] = l & 0xff;
+          buf[valPtr++] = (l >> 8) & 0xff;
+          buf[valPtr++] = (l >> 16) & 0xff;
+          buf[valPtr++] = (l >> 24) & 0xff;
+          buf.set(imgBytes, valPtr);
+          valPtr += l;
+        }
+
         return buf;
       }
 
@@ -1454,16 +1473,36 @@
         }
 
         let gt = null;
-        if (bytes.length >= valPtr + 4 + total) {
+        let originalDataUrl = null;
+
+        while (valPtr + 4 <= bytes.length) {
           if (bytes[valPtr] === 0x5A && bytes[valPtr + 1] === 0x42 &&
               bytes[valPtr + 2] === 0x46 && bytes[valPtr + 3] === 0x58) {
+            // 'ZBFX' trailer
             valPtr += 4;
-            gt = new Float32Array(total);
-            for (let i = 0; i < total; i++) gt[i] = bytes[valPtr++];
+            if (valPtr + total <= bytes.length) {
+              gt = new Float32Array(total);
+              for (let i = 0; i < total; i++) gt[i] = bytes[valPtr++];
+            }
+          } else if (bytes[valPtr] === 0x5A && bytes[valPtr + 1] === 0x42 &&
+                     bytes[valPtr + 2] === 0x46 && bytes[valPtr + 3] === 0x49) {
+            // 'ZBFI' trailer
+            valPtr += 4;
+            if (valPtr + 4 <= bytes.length) {
+              const l = bytes[valPtr] | (bytes[valPtr + 1] << 8) | (bytes[valPtr + 2] << 16) | (bytes[valPtr + 3] << 24);
+              valPtr += 4;
+              if (valPtr + l <= bytes.length) {
+                const slice = bytes.slice(valPtr, valPtr + l);
+                originalDataUrl = new TextDecoder().decode(slice);
+                valPtr += l;
+              }
+            }
+          } else {
+            valPtr++;
           }
         }
 
-        return { degraded, mask, anchors, rows, cols, gt };
+        return { degraded, mask, anchors, rows, cols, gt, originalDataUrl };
       }
 
       /* ── Sender Pipeline ── */
@@ -1530,7 +1569,7 @@
 
       function triggerDownloadZbf() {
         if (!state.lastDegraded) return;
-        const packet = encodeZbfPacket(state.lastDegraded, state.rows, state.cols, state.lastAnchors, state.gt);
+        const packet = encodeZbfPacket(state.lastDegraded, state.rows, state.cols, state.lastAnchors, state.gt, state.originalDataUrl);
         const blob = new Blob([packet], { type: "application/octet-stream" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1664,27 +1703,40 @@
               state.cols = decoded.cols;
               state.lastDegraded = decoded.degraded;
               state.lastAnchors = decoded.anchors;
+              state.gt = decoded.gt;
 
-              const matched = assetRegistry.get(`${decoded.rows}x${decoded.cols}`) ||
-                              assetRegistry.get(file.name) ||
-                              state.matchedAsset;
+              state.originalImage = null;
+              state.sourceCanvas = null;
 
-              if (matched) {
-                state.matchedAsset = matched;
-                state.gt = matched.gt;
-                state.sourceCanvas = matched.sourceCanvas;
-                state.originalImage = matched.originalImage;
-              } else if (decoded.gt) {
-                state.gt = decoded.gt;
-                const off = document.createElement("canvas");
-                off.width = decoded.cols; off.height = decoded.rows;
-                renderMatrixToCanvas(off, decoded.gt, decoded.rows, decoded.cols, false);
-                state.sourceCanvas = off;
+              if (decoded.originalDataUrl) {
+                state.originalDataUrl = decoded.originalDataUrl;
+                const img = new Image();
+                img.onload = () => {
+                  state.originalImage = img;
+                };
+                img.src = decoded.originalDataUrl;
+              } else {
+                let savedUrl = null;
+                try {
+                  savedUrl = localStorage.getItem(`zeroband_img_${decoded.rows}x${decoded.cols}`);
+                } catch (e) {}
+
+                if (savedUrl) {
+                  state.originalDataUrl = savedUrl;
+                  const img = new Image();
+                  img.onload = () => { state.originalImage = img; };
+                  img.src = savedUrl;
+                } else if (decoded.gt) {
+                  const off = document.createElement("canvas");
+                  off.width = decoded.cols; off.height = decoded.rows;
+                  renderMatrixToCanvas(off, decoded.gt, decoded.rows, decoded.cols, false);
+                  state.sourceCanvas = off;
+                }
               }
 
               switchPortal("receiver");
               els.dropzoneReceiver.classList.add("upload-success");
-              els.receiverUploadTitle.textContent = `✓ Packet "${file.name}" Matched in ZeroBand Registry`;
+              els.receiverUploadTitle.textContent = `✓ Packet "${file.name}" Loaded`;
               els.receiverUploadDesc.textContent = `Decoded ${decoded.cols}×${decoded.rows} wire stream (${decoded.anchors} anchors). Ready to reconstruct offline.`;
               setupReceiverCanvas();
             } catch (err) {
@@ -1699,11 +1751,23 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
+            // Generate full-resolution dataUrl for exact embedding into the .zbf packet!
+            const exportCanvas = document.createElement("canvas");
+            exportCanvas.width = img.width;
+            exportCanvas.height = img.height;
+            const expCtx = exportCanvas.getContext("2d");
+            expCtx.drawImage(img, 0, 0);
+            state.originalDataUrl = exportCanvas.toDataURL("image/png");
+
             // Support high clarity (up to 256px max dimension)
             const maxDim = 256;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
             const cols = Math.max(16, Math.round(img.width * scale));
             const rows = Math.max(16, Math.round(img.height * scale));
+
+            try {
+              localStorage.setItem(`zeroband_img_${rows}x${cols}`, state.originalDataUrl);
+            } catch (e) {}
 
             const off = document.createElement("canvas");
             off.width = cols; off.height = rows;
@@ -1752,8 +1816,9 @@
         const off = document.createElement("canvas");
         off.width = 192; off.height = 192;
         renderMatrixToCanvas(off, res.data, 192, 192, false);
-        registerAsset(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off);
-        loadAndCompressMatrix(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off);
+        state.originalDataUrl = off.toDataURL("image/png");
+        registerAsset(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off, off);
+        loadAndCompressMatrix(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off, off);
       }
 
       els.btnLoadSampleDiagram.addEventListener("click", (e) => {
