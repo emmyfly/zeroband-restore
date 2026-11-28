@@ -53,7 +53,8 @@
  *
  * ── CLI ───────────────────────────────────────────────────────────────────────
  *   ./zeroband --test [--live]
- *   ./zeroband --input in.txt --output out.txt [--tol 1e-3] [--max-iter 500] [--live]
+ *   ./zeroband --input in.txt [--mask mask.txt] --output out.txt [--tol 1e-3] [--max-iter 500] [--live]
+ *     --mask: same layout as input; non-zero = known, 0 = missing (overrides −1 sentinels)
  *
  * ── Build ─────────────────────────────────────────────────────────────────────
  *   gcc -O3 -Wall zeroband_engine.c -o zeroband -lm
@@ -245,6 +246,33 @@ static unsigned char *build_mask(const Matrix *m)
     if (!mask) return NULL;
     for (int i = 0; i < n; i++)
         mask[i] = (m->data[i] != SENTINEL) ? 1 : 0;
+    return mask;
+}
+
+/*
+ * Explicit mask file (same text layout as a matrix: "ROWS COLS" header, then
+ * ROWS×COLS values; non-zero = known, 0 = missing). Known/missing is then
+ * decided by the mask alone, never by pixel value — so a pixel blanked to 0
+ * (black) is still solved for. Missing pixels in `m` are reset to SENTINEL so
+ * no stale value can leak into the IDW seed.
+ */
+static unsigned char *load_mask_file(const char *path, Matrix *m)
+{
+    Matrix *mm = mat_read(path);
+    if (!mm) return NULL;
+    if (mm->rows != m->rows || mm->cols != m->cols) {
+        fprintf(stderr, "Error: mask '%s' is %d×%d but input is %d×%d.\n",
+                path, mm->rows, mm->cols, m->rows, m->cols);
+        mat_free(mm); return NULL;
+    }
+    int n = m->rows * m->cols;
+    unsigned char *mask = (unsigned char *)malloc((size_t)n);
+    if (!mask) { mat_free(mm); return NULL; }
+    for (int i = 0; i < n; i++) {
+        mask[i] = (mm->data[i] != 0.0f) ? 1 : 0;
+        if (!mask[i]) m->data[i] = SENTINEL;
+    }
+    mat_free(mm);
     return mask;
 }
 
@@ -781,39 +809,40 @@ static int run_self_test(int live)
 /* ═══════════════════════════════════════════════════════════════════════════
  * --input / --output mode
  * ═══════════════════════════════════════════════════════════════════════════ */
-static int run_file_mode(const char *in_path, const char *out_path,
+static int run_file_mode(const char *in_path, const char *mask_path,
+                         const char *out_path,
                          double tol, int max_iter, int live)
 {
     if (!live)
         printf("ZeroBand-Restore — File Mode\n"
-               "  Input   : %s\n  Output  : %s\n"
+               "  Input   : %s\n  Mask    : %s\n  Output  : %s\n"
                "  tol     : %g\n  max_iter: %d\n\n",
-               in_path, out_path, tol, max_iter);
+               in_path, mask_path ? mask_path : "(from -1 sentinels)",
+               out_path, tol, max_iter);
 
     Matrix *m = mat_read(in_path);
     if (!m) return 1;
     if (!live) printf("Loaded: %d × %d\n", m->rows, m->cols);
 
+    unsigned char *mask = mask_path ? load_mask_file(mask_path, m)
+                                    : build_mask(m);
+    if (!mask) { mat_free(m); return 1; }
+
     int n = m->rows*m->cols, missing = 0;
-    for (int i = 0; i < n; i++) if (m->data[i]==SENTINEL) missing++;
+    for (int i = 0; i < n; i++) if (!mask[i]) missing++;
     double bw_pct = 100.0*missing/n;
     if (!live) printf("Missing: %d / %d (%.1f%%)\n", missing, n, bw_pct);
+    if (missing == 0)
+        fprintf(stderr, "Warning: no missing pixels — nothing to reconstruct. "
+                "Mark missing pixels as -1 or pass --mask.\n");
 
-    unsigned char *mask = build_mask(m);
-    if (!mask) { mat_free(m); return 1; }
     idw_init(m, mask);
 
-    /* For live left-pane: overlay sentinel positions from the original file */
+    /* For live left-pane: show missing positions as sentinels */
     Matrix *sparse_disp = mat_copy(m);
     if (!sparse_disp) { free(mask); mat_free(m); return 1; }
-    {
-        Matrix *orig = mat_read(in_path);
-        if (orig) {
-            for (int i = 0; i < n; i++)
-                if (orig->data[i]==SENTINEL) sparse_disp->data[i] = SENTINEL;
-            mat_free(orig);
-        }
-    }
+    for (int i = 0; i < n; i++)
+        if (!mask[i]) sparse_disp->data[i] = SENTINEL;
 
     LiveCtx ctx = {0};
     int tw = 80, th = 24;
@@ -865,7 +894,7 @@ static int run_file_mode(const char *in_path, const char *out_path,
  * ═══════════════════════════════════════════════════════════════════════════ */
 int main(int argc, char *argv[])
 {
-    const char *in_path = NULL, *out_path = NULL;
+    const char *in_path = NULL, *out_path = NULL, *mask_path = NULL;
     double tol  = 1e-3;
     int max_iter = 500, do_test = 0, live = 0;
 
@@ -873,6 +902,7 @@ int main(int argc, char *argv[])
         if      (!strcmp(argv[i],"--test"))              do_test = 1;
         else if (!strcmp(argv[i],"--live"))              live    = 1;
         else if (!strcmp(argv[i],"--input")  && i+1<argc) in_path  = argv[++i];
+        else if (!strcmp(argv[i],"--mask")   && i+1<argc) mask_path = argv[++i];
         else if (!strcmp(argv[i],"--output") && i+1<argc) out_path = argv[++i];
         else if (!strcmp(argv[i],"--tol")    && i+1<argc) {
             tol = atof(argv[++i]);
@@ -886,7 +916,7 @@ int main(int argc, char *argv[])
             fprintf(stderr,"Unknown argument: %s\n"
                 "Usage:\n"
                 "  %s --test [--live]\n"
-                "  %s --input in.txt --output out.txt"
+                "  %s --input in.txt [--mask mask.txt] --output out.txt"
                 " [--tol 1e-3] [--max-iter 500] [--live]\n",
                 argv[i], argv[0], argv[0]);
             return 1;
@@ -898,10 +928,10 @@ int main(int argc, char *argv[])
         fprintf(stderr,"Error: --input and --output required (or use --test).\n"
             "Usage:\n"
             "  %s --test [--live]\n"
-            "  %s --input in.txt --output out.txt"
+            "  %s --input in.txt [--mask mask.txt] --output out.txt"
             " [--tol 1e-3] [--max-iter 500] [--live]\n",
             argv[0], argv[0]);
         return 1;
     }
-    return run_file_mode(in_path, out_path, tol, max_iter, live);
+    return run_file_mode(in_path, mask_path, out_path, tol, max_iter, live);
 }
