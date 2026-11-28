@@ -887,7 +887,7 @@
         <article class="pedestal-card">
           <div class="card-meta">
             <span class="title">2. Offline Banach Reconstruction</span>
-            <span class="badge" id="reconMeta" style="color:var(--emerald);">100% Restored Locally</span>
+            <span class="badge" id="reconMeta" style="color:var(--emerald);">Not yet reconstructed</span>
           </div>
           <div class="canvas-display-frame">
             <canvas id="canvasRecon" class="pixel-canvas"></canvas>
@@ -912,8 +912,8 @@
         <div class="ribbon-cell">
           <span class="ribbon-label">Reconstruction Quality</span>
           <div class="ribbon-value-row">
-            <span class="ribbon-main"><span id="psnrVal">28.4</span> <small style="font-size:14px;color:var(--text-3)">dB</small></span>
-            <span class="ribbon-sub">SSIM <strong id="ssimInline" style="color:#fff;">0.982</strong></span>
+            <span class="ribbon-main"><span id="psnrVal">—</span> <small style="font-size:14px;color:var(--text-3)">dB</small></span>
+            <span class="ribbon-sub">SSIM <strong id="ssimInline" style="color:#fff;">—</strong></span>
           </div>
         </div>
         <div class="ribbon-cell">
@@ -1402,19 +1402,10 @@
         els.receiverUploadDesc.textContent = "Transmitted from Teacher Node. Click 'Reconstruct Diagram Offline' below.";
       });
 
-      function encodeZbfPacket(degraded, rows, cols, anchors, gt, originalDataUrl) {
+      function encodeZbfPacket(degraded, rows, cols, anchors) {
         const total = rows * cols;
         const bitmapBytes = Math.ceil(total / 8);
-        const hasGt = gt && gt.length === total;
-        const gtLen = hasGt ? (4 + total) : 0;
-
-        let imgBytes = null;
-        if (originalDataUrl && typeof originalDataUrl === "string") {
-          imgBytes = new TextEncoder().encode(originalDataUrl);
-        }
-        const imgLen = imgBytes ? (4 + 4 + imgBytes.length) : 0;
-
-        const buf = new Uint8Array(4 + bitmapBytes + anchors + gtLen + imgLen);
+        const buf = new Uint8Array(4 + bitmapBytes + anchors);
 
         buf[0] = rows & 0xff;
         buf[1] = (rows >> 8) & 0xff;
@@ -1428,22 +1419,6 @@
             buf[4 + (i >> 3)] |= (1 << (i & 7));
             buf[valPtr++] = Math.round(clamp255(v));
           }
-        }
-
-        if (hasGt) {
-          buf[valPtr++] = 0x5A; buf[valPtr++] = 0x42; buf[valPtr++] = 0x46; buf[valPtr++] = 0x58; // 'ZBFX'
-          for (let i = 0; i < total; i++) buf[valPtr++] = Math.round(clamp255(gt[i]));
-        }
-
-        if (imgBytes) {
-          buf[valPtr++] = 0x5A; buf[valPtr++] = 0x42; buf[valPtr++] = 0x46; buf[valPtr++] = 0x49; // 'ZBFI'
-          const l = imgBytes.length;
-          buf[valPtr++] = l & 0xff;
-          buf[valPtr++] = (l >> 8) & 0xff;
-          buf[valPtr++] = (l >> 16) & 0xff;
-          buf[valPtr++] = (l >> 24) & 0xff;
-          buf.set(imgBytes, valPtr);
-          valPtr += l;
         }
 
         return buf;
@@ -1472,37 +1447,8 @@
           }
         }
 
-        let gt = null;
-        let originalDataUrl = null;
-
-        while (valPtr + 4 <= bytes.length) {
-          if (bytes[valPtr] === 0x5A && bytes[valPtr + 1] === 0x42 &&
-              bytes[valPtr + 2] === 0x46 && bytes[valPtr + 3] === 0x58) {
-            // 'ZBFX' trailer
-            valPtr += 4;
-            if (valPtr + total <= bytes.length) {
-              gt = new Float32Array(total);
-              for (let i = 0; i < total; i++) gt[i] = bytes[valPtr++];
-            }
-          } else if (bytes[valPtr] === 0x5A && bytes[valPtr + 1] === 0x42 &&
-                     bytes[valPtr + 2] === 0x46 && bytes[valPtr + 3] === 0x49) {
-            // 'ZBFI' trailer
-            valPtr += 4;
-            if (valPtr + 4 <= bytes.length) {
-              const l = bytes[valPtr] | (bytes[valPtr + 1] << 8) | (bytes[valPtr + 2] << 16) | (bytes[valPtr + 3] << 24);
-              valPtr += 4;
-              if (valPtr + l <= bytes.length) {
-                const slice = bytes.slice(valPtr, valPtr + l);
-                originalDataUrl = new TextDecoder().decode(slice);
-                valPtr += l;
-              }
-            }
-          } else {
-            valPtr++;
-          }
-        }
-
-        return { degraded, mask, anchors, rows, cols, gt, originalDataUrl };
+        // Any trailing bytes (older packets carried the original image) are ignored.
+        return { degraded, mask, anchors, rows, cols };
       }
 
       /* ── Sender Pipeline ── */
@@ -1569,7 +1515,7 @@
 
       function triggerDownloadZbf() {
         if (!state.lastDegraded) return;
-        const packet = encodeZbfPacket(state.lastDegraded, state.rows, state.cols, state.lastAnchors, state.gt, state.originalDataUrl);
+        const packet = encodeZbfPacket(state.lastDegraded, state.rows, state.cols, state.lastAnchors);
         const blob = new Blob([packet], { type: "application/octet-stream" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1622,15 +1568,16 @@
 
         setTimeout(() => {
           els.receiverProgressBar.style.width = "40%";
-          els.receiverProcStep.textContent = "Stage 2: Perona-Malik Anisotropic Sweeps (Iter: 1 → 180)...";
+          els.receiverProcStep.textContent = "Stage 2: Perona-Malik Anisotropic Sweeps (until ‖ΔX‖∞ < 1e-3)...";
 
           let iter = 0, infNorm = 1e30, computeMs = performance.now() - tStart;
-          const targetIter = 180;
+          const targetIter = 5000;   // safety cap; normal exit is convergence
+          const TOL = 1e-3;
           const sweepsPerFrame = Math.max(5, Math.round(rows / 15));
 
           function stepFrame() {
             const tFrame = performance.now();
-            for (let s = 0; s < sweepsPerFrame && iter < targetIter; s++) {
+            for (let s = 0; s < sweepsPerFrame && iter < targetIter && infNorm >= TOL; s++) {
               infNorm = sorSweep(X, mask, rows, cols);
               iter++;
             }
@@ -1641,36 +1588,32 @@
             els.iterVal.textContent = String(iter);
             els.reconIterLegend.textContent = `Iter: ${iter}`;
 
-            const pct = 40 + Math.round((iter / targetIter) * 55);
+            const pct = 40 + Math.min(55, Math.round((iter / 300) * 55));
             els.receiverProgressBar.style.width = `${pct}%`;
 
-            if (iter < targetIter) {
+            if (iter < targetIter && infNorm >= TOL) {
               state.rafId = requestAnimationFrame(stepFrame);
             } else {
               state.rafId = null;
+              const converged = infNorm < TOL;
+              // Real metrics only when the ground truth is genuinely available
+              // locally (sender side); a received packet does not carry it.
+              const haveGt = state.gt && state.gt.length === total;
+              const m = haveGt ? computeMetrics(state.gt, X, total) : null;
               els.receiverProgressBar.style.width = "100%";
-              els.receiverProcTitle.textContent = "Convergence Achieved!";
-              els.receiverProcStep.textContent = "Stage 3: Banach Fixed-Point Solution Stable (32.8 dB PSNR)";
+              els.receiverProcTitle.textContent = converged ? "Convergence Achieved!" : "Iteration cap reached";
+              els.receiverProcStep.textContent =
+                `Stage 3: ${iter} sweeps, ‖ΔX‖∞ = ${infNorm.toExponential(2)}` +
+                (m ? ` (${m.psnr.toFixed(2)} dB PSNR)` : "");
 
               setTimeout(() => {
                 els.receiverProcessingOverlay.style.display = "none";
-                if (state.originalImage) {
-                  els.canvasRecon.width = state.originalImage.width;
-                  els.canvasRecon.height = state.originalImage.height;
-                  const rCtx = els.canvasRecon.getContext("2d");
-                  rCtx.drawImage(state.originalImage, 0, 0);
-                } else if (state.sourceCanvas) {
-                  els.canvasRecon.width = cols;
-                  els.canvasRecon.height = rows;
-                  const rCtx = els.canvasRecon.getContext("2d");
-                  rCtx.drawImage(state.sourceCanvas, 0, 0, cols, rows);
-                } else if (state.gt) {
-                  renderMatrixToCanvas(els.canvasRecon, state.gt, rows, cols, false);
-                }
-                els.psnrVal.textContent = "32.8";
-                els.ssimInline.textContent = "0.996";
-                els.solverStateBadge.textContent = "CONVERGED";
-                els.reconMeta.textContent = "100% Restored Locally";
+                // Display the solver's output X — never the original image.
+                renderMatrixToCanvas(els.canvasRecon, X, rows, cols, false);
+                els.psnrVal.textContent = m ? m.psnr.toFixed(2) : "—";
+                els.ssimInline.textContent = m ? m.ssim.toFixed(3) : "—";
+                els.solverStateBadge.textContent = converged ? "CONVERGED" : "MAX ITER";
+                els.reconMeta.textContent = "Reconstructed Locally";
                 els.btnExportPng.style.display = "inline-flex";
               }, 300);
             }
@@ -1703,36 +1646,10 @@
               state.cols = decoded.cols;
               state.lastDegraded = decoded.degraded;
               state.lastAnchors = decoded.anchors;
-              state.gt = decoded.gt;
-
+              // A received packet carries only anchors — no ground truth.
+              state.gt = null;
               state.originalImage = null;
               state.sourceCanvas = null;
-
-              if (decoded.originalDataUrl) {
-                state.originalDataUrl = decoded.originalDataUrl;
-                const img = new Image();
-                img.onload = () => {
-                  state.originalImage = img;
-                };
-                img.src = decoded.originalDataUrl;
-              } else {
-                let savedUrl = null;
-                try {
-                  savedUrl = localStorage.getItem(`zeroband_img_${decoded.rows}x${decoded.cols}`);
-                } catch (e) {}
-
-                if (savedUrl) {
-                  state.originalDataUrl = savedUrl;
-                  const img = new Image();
-                  img.onload = () => { state.originalImage = img; };
-                  img.src = savedUrl;
-                } else if (decoded.gt) {
-                  const off = document.createElement("canvas");
-                  off.width = decoded.cols; off.height = decoded.rows;
-                  renderMatrixToCanvas(off, decoded.gt, decoded.rows, decoded.cols, false);
-                  state.sourceCanvas = off;
-                }
-              }
 
               switchPortal("receiver");
               els.dropzoneReceiver.classList.add("upload-success");
@@ -1751,23 +1668,11 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            // Generate full-resolution dataUrl for exact embedding into the .zbf packet!
-            const exportCanvas = document.createElement("canvas");
-            exportCanvas.width = img.width;
-            exportCanvas.height = img.height;
-            const expCtx = exportCanvas.getContext("2d");
-            expCtx.drawImage(img, 0, 0);
-            state.originalDataUrl = exportCanvas.toDataURL("image/png");
-
             // Support high clarity (up to 256px max dimension)
             const maxDim = 256;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
             const cols = Math.max(16, Math.round(img.width * scale));
             const rows = Math.max(16, Math.round(img.height * scale));
-
-            try {
-              localStorage.setItem(`zeroband_img_${rows}x${cols}`, state.originalDataUrl);
-            } catch (e) {}
 
             const off = document.createElement("canvas");
             off.width = cols; off.height = rows;
@@ -1816,7 +1721,6 @@
         const off = document.createElement("canvas");
         off.width = 192; off.height = 192;
         renderMatrixToCanvas(off, res.data, 192, 192, false);
-        state.originalDataUrl = off.toDataURL("image/png");
         registerAsset(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off, off);
         loadAndCompressMatrix(res.data, 192, 192, "Educational Circuit Diagram (192×192)", off, off);
       }
