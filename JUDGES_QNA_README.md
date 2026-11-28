@@ -60,7 +60,7 @@ $\omega = 1.4$ is the optimal over-relaxation parameter that minimizes spectral 
 - For standard Gauss–Seidel ($\omega = 1.0$), convergence on a $64 \times 64$ grid requires $\sim 450$ sweeps.
 - By Young’s SOR Theory, for a discrete Laplacian on an $N \times N$ grid, the optimal relaxation parameter is:
   $$\omega_{\text{opt}} = \frac{2}{1 + \sqrt{1 - \rho(B)^2}}, \quad \text{where } \rho(B) \approx \cos(\pi / N)$$
-- For $N \in [64, 128]$, $\omega_{\text{opt}} \in [1.38, 1.48]$. Setting $\omega = 1.4$ brings the iteration count down to **under 180 sweeps**, reducing C runtime from ~200 ms to **~102 ms**.
+- For $N \in [64, 128]$, $\omega_{\text{opt}} \in [1.38, 1.48]$. The engine uses a conservative $\omega = 1.25$; measured on the 85%-dropout benchmark presets this converges in **116–444 sweeps** (~100–250 ms in C), with the smart-mode circuit preset reaching the 500-sweep cap.
 - If $\omega \ge 2.0$, the solver becomes unstable and diverges; if $\omega \le 1.0$, it converges too slowly for real-time mobile UX.
 
 ---
@@ -188,3 +188,4 @@ The `.zbf` structure is designed with deterministic byte boundaries:
 Yes. In our architecture:
 - **Color (RGB):** The 1-bit presence bitmask is shared across all three color channels (since edges occur at the same $(x, y)$ coordinates in R, G, and B). You send 1 bitmask and 3 color values per anchor ($3 \times 614 = 1,842$ bytes), keeping full-color diagrams under **2.4 KB**.
 - **Multi-Page Curriculum Kits:** A full 200-diagram high school physics syllabus takes just **220 KB**—smaller than a single uncompressed photograph—allowing an entire school year's visual curriculum to be loaded in one 2-second Bluetooth burst.
+

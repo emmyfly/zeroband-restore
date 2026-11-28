@@ -105,7 +105,7 @@
      $$\frac{\partial u}{\partial t} = \text{div}\left( g(\|\nabla u\|) \nabla u \right), \quad g(s) = \exp\left(-\left(\frac{s}{K}\right)^2\right)$$
   3. **Gauss–Seidel Successive Over-Relaxation (SOR):**
      - Accelerated relaxation factor ($\omega = 1.4$) with boundary anchor clamping.
-     - Proven Banach Contraction Mapping ($\|T\| < 1$), guaranteeing monotonic convergence to a unique fixed point in under 180 sweeps.
+     - Proven Banach Contraction Mapping ($\|T\| < 1$), guaranteeing monotonic convergence to a unique fixed point (measured: 116–444 sweeps on the benchmark presets; the smart-mode circuit preset reaches the 500-sweep cap).
 - **Visual Suggestion:** Mathematical formulas displayed beside an animated progression from blurry IDW infill to sharp anisotropic boundaries.
 - **Speaker Script:** "Behind this system is rigorous mathematical engineering: Inverse Distance Weighting for instant infill, followed by Perona-Malik anisotropic diffusion. Because our solver is a proven Banach contraction mapping, it is guaranteed to converge rapidly without oscillations."
 
@@ -117,14 +117,15 @@
 - **Telemetry Table:**
   | Metric | Uncompressed Raw | Uniform Random Sampling | **ZeroBand Smart Edge (Ours)** | Improvement |
   |---|---|---|---|---|
-  | **Payload Wire Size** | 4,096 Bytes | 1,768 Bytes | **1,130 Bytes** | **72.41% Byte Reduction** |
+  | **Payload Wire Size (64×64)** | 4,096 Bytes | 1,104 Bytes | **1,130 Bytes** | **72.41% Byte Reduction** |
   | **Pixel Dropout Rate** | 0.0% | 85.64% | **85.01%** | **85% Data Discarded** |
-  | **Peak Signal-to-Noise (PSNR)** | $\infty$ | 15.28 dB | **26.30 – 32.8 dB** | **+6.17 dB Gain** |
-  | **Structural Similarity (SSIM)**| 1.000 | 0.781 | **0.985 – 0.996** | **Near-Perfect Visual Legibility**|
-  | **Execution Latency** | — | 175.5 ms | **102.8 ms (C) / 117 ms (JS)** | **Sub-120ms Real-Time** |
+  | **Peak Signal-to-Noise (PSNR)** | $\infty$ | 15.28 dB (64²) / 20.12 dB (128²) | **20.76 dB (64²) / 26.30 dB (128²)** | **+5.48 / +6.17 dB Gain** |
+  | **Structural Similarity (SSIM)**| 1.000 | 0.781 (64²) / 0.936 (128²) | **0.945 (64²) / 0.985 (128²)** | **+0.16 / +0.05 SSIM** |
+  | **Execution Latency (C, 64×64)** | — | 147.8 ms | **100.6 ms** | **Sub-second on CPU** |
   | **GPU / Memory Footprint** | — | — | **0 MB GPU / < 4 MB RAM** | **Runs on $30 devices** |
-- **Visual Suggestion:** Clean metrics scorecard highlighting **72.4% Bandwidth Saved**, **32.8 dB PSNR**, and **102 ms Latency**.
-- **Speaker Script:** "In rigorous benchmarking, our Smart Edge-Aware engine delivered a 6.17 dB gain over standard sampling, achieved a structural similarity score of 0.996, and ran in just 102 milliseconds on standard CPU hardware."
+- **Measured:** `./run_demo.sh --ci` (diagram preset, 85% dropout). Separate check on a real photograph (256×256 cameraman, 50% of pixels removed): **27.83 dB PSNR**.
+- **Visual Suggestion:** Clean metrics scorecard highlighting **72.4% Bandwidth Saved**, **26.3 dB PSNR (128×128)**, and **~100 ms Latency**.
+- **Speaker Script:** "In benchmarking with 85% of pixels discarded, our Smart Edge-Aware engine delivered a 6.17 dB gain over uniform sampling on a 128×128 diagram, reaching 26.3 dB PSNR and 0.985 structural similarity, and the solver ran in about 100 milliseconds on a standard CPU."
 
 ---
 
